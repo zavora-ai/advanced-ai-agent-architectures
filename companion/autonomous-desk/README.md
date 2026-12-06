@@ -2,7 +2,18 @@
 
 Run a purchasing desk that receives stock notifications for SEAL-6. The desk may accept an eligible quote up to USD 120. A buyer can supply a delivery dock. A separate operator can approve or refuse an exception. The supplier writes a receipt for each accepted purchase.
 
-Use Rust 1.95.0. From the repository root, enter `companion/autonomous-desk`. The first build downloads dependencies. Each command creates fresh, temporary SQLite databases for the desk and supplier. The business data and model responses are fixed fixtures. No API key is required.
+## Run the first purchasing case
+
+If you are reading this on GitHub, download **Companion.source.and.architecture.atlas.zip** from the [book release](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/part-iv-review.1) and extract it. You can also use the companion you extracted from the publisher package or your existing clone. Open a terminal in the local folder that contains both `companion` and `architectures`.
+
+With Rust installed through rustup and a C compiler available, run these commands.
+
+```sh
+cd companion/autonomous-desk
+cargo run --locked -- admit
+```
+
+Cargo downloads Rust 1.95.0 and the dependencies on the first build. In the output, look for `stock_alert` set to `admitted`, `scheduled_scan` set to `duplicate` and `supplier_effects` set to 0. The desk opened one case for the shortage and placed no order. Keep this terminal in `autonomous-desk` for the commands below. Each scenario starts with fresh local data and recorded model replies.
 
 | Chapter | Run | Find the implementation |
 |---|---|---|
@@ -23,7 +34,7 @@ Run `cargo run --locked -- admit`. Look for `admitted` on the first alert and `d
 
 ## Chapter 14. Choose a supplier and recover an order
 
-The primary supplier cannot fill the order. The worker reserves one model call before running the ADK v3 YAML graph. A `ScriptedLlm` emits a recorded supplier ID. Rust checks the proposed ID against the quoted alternative and applies the purchase limit to the supplier's price. The business case saves the decision in SQLite before it sends anything. The six-hour purchase authority expires at the first excluded hour. A late dispatch transfers the case to the purchasing lead.
+The primary supplier cannot fill the order. The worker reserves one model call before running the ADK v3 YAML graph. A `ScriptedLlm` emits a recorded supplier ID. Rust checks the proposed ID against the quoted alternative and applies the purchase limit to the supplier's price. The business case saves the decision in SQLite before it sends anything. Permission to purchase lasts six hours. For a case admitted at hour 1, a worker may place the order before hour 7. At hour 7 the purchasing lead must review it. A late dispatch transfers the case to the purchasing lead.
 
 Run `cargo run --locked -- recover`. Read `checkpoint` first. The selected supplier is `backup`, with a quote of 11,000 cents. Read `after_lost_reply`. The supplier has written its order, and the desk still shows `dispatching`. The lab closes both connections, reopens the files, and looks up the stored order key and terms. `after_restart` contains `supplier/order-102`. The supplier has one effect.
 
@@ -42,9 +53,9 @@ cargo build --locked
 python3 web.py
 ```
 
-Open both loopback URLs printed by the server. Use the buyer URL to enter `north` or `south`. Reload the operator page to see the held request. The operator URL contains a temporary local credential. Stop the server with Ctrl+C. Each new server starts the case at virtual hour 16.
+Leave the server running. It prints two addresses, labelled `buyer` and `operator`. Open each in its own browser tab. In the buyer tab, enter `north` as the receiving dock and select **Send**. Reload the operator tab to see the pending purchase. Keep it open for the exercise.
 
-**Exercise.** Submit the north dock, reload the operator page and choose **Deny purchase**. Read `denied` and zero supplier effects on that page.
+**Exercise.** In the operator tab, choose **Deny purchase**. Check that the page shows `denied` and zero supplier effects. Return to the terminal and press Ctrl+C to stop the server before running another command.
 
 The [drawing graph](draw.yaml) and [host](src/drawing.rs) show how the fixture becomes a saved surface. Build with `cargo build --locked --features sdk-ui` before launching the server to apply the SDK validator when the host saves the drawing. The small renderer supports the component types in the supplied A2UI drawing. The Python host owns the approval controls. The same drawing is tested separately with ADK v3 `adk_surface::genui::Validator::forms()`, including a modified button that tries to impersonate an approval. Run `cargo test --locked --features sdk-ui --test genui` for that check. The browser exercise uses a local host implementation for identity and approval. The full SDK surface, threads and kernel-hosted agents are covered by the [upstream governed-form integration](https://github.com/zavora-ai/adk-rust/blob/e0a25a476ece00df131e3cd40362f66fa64ed06b/adk-surface/tests/genui_scenario_tests.rs).
 

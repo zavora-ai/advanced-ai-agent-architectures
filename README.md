@@ -14,7 +14,9 @@ The figure combines the model-and-tool loop in Google Cloud’s design guide wit
 
 ## Run a first lab
 
-Install Rust using rustup and a C compiler for your platform. Each project pins Rust 1.95.0. The first build downloads the toolchain and dependencies. From the repository root, run the following commands.
+Download **Companion.source.and.architecture.atlas.zip** from the [book release](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/part-iv-review.1) and extract it, or use your existing local copy of this repository. Find the folder that contains both `companion` and `architectures` and open a terminal there.
+
+Install Rust using rustup and a C compiler for your platform. The commands below enter the business-cases project and run its six tests. Cargo downloads Rust 1.95.0 and the project dependencies on the first build.
 
 ```sh
 cd companion/business-cases
@@ -30,4 +32,4 @@ Expect six passing tests. To see why arrival needs confirmation, open [the recei
 - [Architecture exercises](companion/Architecture%20exercises.md) gives one decision to implement in each starter. Several starters intentionally fail until you make the change.
 - [Architecture progression](companion/Architecture%20progression.pdf) shows how the five parts build on one another. Download the [research atlas](companion/Architecture%20and%20research%20atlas.html) to explore the SDK sources offline and follow the linked references online.
 
-Use the [Part IV review edition](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/part-iv-review) to reproduce the 20-chapter snapshot. The [earlier review edition](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/review-2026-12-06) accompanies the 16-chapter manuscript. Cite a figure by its [pattern anchor](architectures/README.md#atomic-reservation) and stage, and a lab by its project and test name.
+Use the [Part IV review edition](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/part-iv-review.1) to reproduce the 20-chapter snapshot. The [earlier review edition](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/review-2026-12-06) accompanies the 16-chapter manuscript. Cite a figure by its [pattern anchor](architectures/README.md#atomic-reservation) and stage, and a lab by its project and test name.

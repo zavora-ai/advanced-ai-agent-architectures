@@ -4,6 +4,8 @@ James Karanja Maina. Twenty-chapter review edition, 6 December 2026.
 
 The worked projects build independently. Run Cargo commands in the project named in the table. The autonomous desk also includes an operator interface that runs locally. Install Rust with rustup and a C compiler suitable for your platform. The database inspection exercises also use the SQLite command-line program. Check it with `sqlite3 --version`. The first database build downloads dependencies and compiles bundled SQLite. The default paths run locally with scripted model replies. Database contents, partner records and money are synthetic.
 
+If you are reading this page on GitHub, follow [Run a first lab](../README.md#run-a-first-lab) to get the files onto your computer. In the table below, each project name refers to a folder inside your local `companion` folder. For example, to run Chapter 13, open a terminal in `companion/autonomous-desk` and enter the command shown in that row.
+
 ## Architecture exercises
 
 The [architecture exercises](<Architecture exercises.md>) cover all twenty chapters. For Chapters 1–12 and 17–20, edit the marked copy under `architecture-practice` and compare it with the worked project. Chapter 10 prints a before-and-after comparison. For Chapters 13–16, use the [autonomous desk](autonomous-desk/README.md) to follow a stock shortage across two shifts.

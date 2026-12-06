@@ -2,7 +2,7 @@
 
 Use the chapter drawing to predict a decision, run the matching local scenario, and compare its record with your prediction. Appendix A of the book gives hints and worked answers. All transactions and model responses in the exercises use local data.
 
-For Chapters 1–12 and 17–20, start in the named project under [architecture-practice](architecture-practice/). Run the command, edit the indicated starter, then run it again. Adjacent [spares-desk](spares-desk/) and [agent-turn](agent-turn/) projects contain the worked versions. Chapters 17–20 retain starter markers 13–16 and their original test names. Chapters 13–16 use the [autonomous desk](autonomous-desk/README.md).
+First get a local copy of the project using the [setup instructions](../README.md#run-a-first-lab). Open the files you edit in your text editor and run the commands in a terminal on your computer. For Chapters 1–12 and 17–20, open the named project under [architecture-practice](architecture-practice/). Run the command, edit the indicated starter, then run it again. Adjacent [spares-desk](spares-desk/) and [agent-turn](agent-turn/) projects contain the worked versions. Chapters 17–20 retain starter markers 13–16 and their original test names. Chapters 13–16 use the [autonomous desk](autonomous-desk/README.md).
 
 ## 1. Quotation routing
 

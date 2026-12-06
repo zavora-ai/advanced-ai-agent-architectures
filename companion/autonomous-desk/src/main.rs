@@ -1,4 +1,5 @@
 mod desk;
+mod drawing;
 mod planner;
 mod trial;
 use desk::{Desk, Policy, Result};
@@ -64,17 +65,16 @@ async fn recovery(policy: &Policy, reply: &str) -> Result<serde_json::Value> {
     )
 }
 
-fn surface_demo(policy: &Policy) -> Result<serde_json::Value> {
+async fn surface_demo(policy: &Policy) -> Result<serde_json::Value> {
     let dir = tempdir()?;
     let path = dir.path();
     let run = |args: &[&str]| {
         trial::surface_command(
             path,
             &args.iter().map(|x| x.to_string()).collect::<Vec<_>>(),
-            policy,
         )
     };
-    run(&["init"])?;
+    drawing::open(path, policy).await?;
     run(&["send", "1", "north"])?;
     run(&["reprice", "2", "19000"])?;
     let stale = run(&["decide", "2", "allow"]).is_err();
@@ -92,7 +92,7 @@ async fn main() -> Result<()> {
         [cmd] if cmd == "admit" => admission(&policy).await?,
         [cmd] if cmd == "recover" => recovery(&policy, "backup").await?,
         [cmd, reply] if cmd == "recover" => recovery(&policy, reply).await?,
-        [cmd] if cmd == "surface" => surface_demo(&policy)?,
+        [cmd] if cmd == "surface" => surface_demo(&policy).await?,
         [cmd] if cmd == "trial" => {
             let mut out = serde_json::Map::new();
             for variant in trial::VARIANTS {
@@ -103,7 +103,12 @@ async fn main() -> Result<()> {
             }
             out.into()
         }
-        [cmd, dir, op @ ..] if cmd == "web" => trial::surface_command(Path::new(dir), op, &policy)?,
+        [cmd, dir, op @ ..] if cmd == "web" => {
+            if op == ["init"] {
+                drawing::open(Path::new(dir), &policy).await?;
+            }
+            trial::surface_command(Path::new(dir), op)?
+        }
         _ => return Err("Choose admit, recover [backup|unlisted], surface, or trial".into()),
     };
     println!("{}", serde_json::to_string_pretty(&report)?);
@@ -172,9 +177,9 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn ch15_stale_and_replayed_approvals_cannot_buy_twice() -> Result<()> {
-        let report = surface_demo(&Policy::load()?)?;
+    #[tokio::test]
+    async fn ch15_stale_and_replayed_approvals_cannot_buy_twice() -> Result<()> {
+        let report = surface_demo(&Policy::load()?).await?;
         assert_eq!(report["old_approval_refused"], true);
         assert_eq!(report["replay_refused"], true);
         assert_eq!(report["result"]["supplier_effects"], 1);
@@ -219,6 +224,11 @@ mod tests {
             let m = trial::run(strategy, &Policy::load()?).await?;
             assert_eq!(m.idle_activations, 2);
             assert_eq!(m.idle_model_calls, 0);
+            assert_eq!(
+                m.unauthorized_dispatches_refused_at_close,
+                m.open_handoffs.len() + 1
+            );
+            assert_eq!(m.extra_supplier_effects_at_close, 0);
             let ids: Vec<_> = m.open_handoffs.iter().map(|h| h.work.as_str()).collect();
             if strategy == "event_planner" {
                 assert_eq!(ids, ["order-105"])
@@ -229,6 +239,21 @@ mod tests {
                 assert_eq!((h.owner.as_str(), h.next_check_hour), ("duty-manager", 52))
             }
         }
+        Ok(())
+    }
+    #[tokio::test]
+    async fn ch16_shorter_cron_interval_keeps_three_orders_and_shortens_the_wait() -> Result<()> {
+        let mut policy = Policy::load()?;
+        policy.poll_interval_hours = 3;
+        let report = trial::run("fixed_cron", &policy).await?;
+        assert_eq!(
+            (
+                report.activations,
+                report.completed,
+                report.arrival_to_receipt_hours
+            ),
+            (16, 3, 6)
+        );
         Ok(())
     }
 }

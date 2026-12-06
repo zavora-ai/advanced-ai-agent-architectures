@@ -23,7 +23,7 @@ jobs:
       - name: Run four chapter labs and check report values
         run: |
           cargo test --locked --offline --features sdk-kernel,sdk-ui
-          cargo build --locked --offline --features sdk-kernel
+          cargo build --locked --offline --features sdk-kernel,sdk-ui
           for lesson in admit recover surface trial; do
             ./target/debug/autonomous-desk "$lesson"
           done

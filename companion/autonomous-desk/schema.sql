@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS work (
     id TEXT PRIMARY KEY, kind TEXT NOT NULL, day INTEGER NOT NULL, admitted_hour INTEGER NOT NULL,
-    owner TEXT, next_check_hour INTEGER, expires_hour INTEGER NOT NULL,
+    drawing TEXT, owner TEXT, next_check_hour INTEGER, expires_hour INTEGER NOT NULL,
     state TEXT NOT NULL DEFAULT 'new', version INTEGER NOT NULL DEFAULT 0,
     vendor TEXT NOT NULL DEFAULT '', cents INTEGER NOT NULL DEFAULT 0,
     dock TEXT NOT NULL DEFAULT '', calls INTEGER NOT NULL DEFAULT 0, receipt TEXT

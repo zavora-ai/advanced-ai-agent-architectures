@@ -1,0 +1,13 @@
+version: 1
+name: draw_receiving_form
+description: Produce a declarative form when a purchasing request needs a receiving dock.
+nodes:
+  draw:
+    llm:
+      model: fixture/drawing
+      instruction: Return the receiving-dock form as one ADK SurfaceDraft JSON object. Provide a Send action for request_purchase.
+    input: "{{input}}"
+    output_key: drawing
+edges:
+  - [START, draw]
+  - [draw, END]

@@ -11,7 +11,6 @@ from urllib.parse import parse_qs, urlsplit
 import os
 
 ROOT = Path(__file__).resolve().parent
-DRAWING = json.loads((ROOT / "fixtures/dock-form.json").read_text())
 target = Path(os.getenv("CARGO_TARGET_DIR", ROOT / "target"))
 BINARY = target / "debug" / ("autonomous-desk.exe" if os.name == "nt" else "autonomous-desk")
 
@@ -66,7 +65,7 @@ def handler(directory, operator_key):
             price = f'{case["price_cents"] / 100:.2f}'
             form = ""
             if role == "Purchasing request" and case["state"] == "form":
-                form = draw_request(DRAWING, path, rev)
+                form = draw_request(data["drawing"], path, rev)
             if role == "Operator desk" and case["state"] in {"held", "form"}:
                 if case["state"] == "held":
                     form = button(path + "/allow", "Approve purchase", rev) + button(path + "/deny", "Deny purchase", rev)

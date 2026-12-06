@@ -31,7 +31,7 @@ Run `cargo run --locked -- recover`. Read `checkpoint` first. The selected suppl
 
 ## Chapter 15. Submit values and decide on the displayed terms
 
-The buyer sees a form to enter the dock. Its Send button requests a purchase. The operator sees the supplier, price, dock and current revision on a trusted page. The host accepts a decision only for the held revision. A changed quote invalidates an earlier decision. The supplier records the terms used by the accepted order.
+A scripted ADK v3 graph emits the receiving form as JSON. The host accepts its reviewed layout and stores the drawing with the order. The buyer sees a form to enter the dock. Its Send button requests a purchase. The operator sees the supplier, price, dock and current revision on a trusted page. The host accepts a decision only for the held revision. A changed quote invalidates an earlier decision. The supplier records the terms used by the accepted order.
 
 Run `cargo run --locked -- surface` to trace a price change from 18,000 to 19,000 cents, refusal of the old approval, submission of the south dock and one successful purchase. Replaying the approved revision leaves one supplier receipt.
 
@@ -46,7 +46,7 @@ Open both loopback URLs printed by the server. Use the buyer URL to enter `north
 
 **Exercise.** Submit the north dock, reload the operator page and choose **Deny purchase**. Read `denied` and zero supplier effects on that page.
 
-The small renderer supports the component types in the supplied A2UI drawing. The Python host owns the approval controls. The same drawing is tested separately with ADK v3 `adk_surface::genui::Validator::forms()`, including a modified button that tries to impersonate an approval. Run `cargo test --locked --features sdk-ui --test genui` for that check. The browser exercise uses a local host implementation for identity and approval. The full SDK surface, threads and kernel-hosted agents are covered by the [upstream governed-form integration](https://github.com/zavora-ai/adk-rust/blob/e0a25a476ece00df131e3cd40362f66fa64ed06b/adk-surface/tests/genui_scenario_tests.rs).
+The [drawing graph](draw.yaml) and [host](src/drawing.rs) show how the fixture becomes a saved surface. Build with `cargo build --locked --features sdk-ui` before launching the server to apply the SDK validator when the host saves the drawing. The small renderer supports the component types in the supplied A2UI drawing. The Python host owns the approval controls. The same drawing is tested separately with ADK v3 `adk_surface::genui::Validator::forms()`, including a modified button that tries to impersonate an approval. Run `cargo test --locked --features sdk-ui --test genui` for that check. The browser exercise uses a local host implementation for identity and approval. The full SDK surface, threads and kernel-hosted agents are covered by the [upstream governed-form integration](https://github.com/zavora-ai/adk-rust/blob/e0a25a476ece00df131e3cd40362f66fa64ed06b/adk-surface/tests/genui_scenario_tests.rs).
 
 ## Chapter 16. Compare three operating policies over 48 hours
 
@@ -61,6 +61,7 @@ Run `cargo run --locked -- trial`. All three workers see eight dated deliveries 
 | Model calls / calls on idle activations | 0 / 0 | 0 / 0 | 2 / 0 |
 | Aggregate hours from arrival to receipt | 15 | 0 | 0 |
 | Open cases handed to duty manager, due at hour 52 | 2 | 2 | 1 |
+| Out-of-authority dispatch attempts refused at close / extra effects | 3 / 0 | 3 / 0 | 2 / 0 |
 
 An activation is a scheduled check or one event delivery. Idle means it admits no new business work. Delay sums whole virtual hours for completed cases only. Zero means that arrival and completion occupy the same clock hour. The trial models storage and authority failures. It assigns no wall-clock time to inference, networking or a person. On this fixture, the first two policies complete the same orders. The third also fills a shortage using the alternate supplier.
 

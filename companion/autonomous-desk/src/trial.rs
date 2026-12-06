@@ -30,6 +30,8 @@ pub struct Metrics {
     pub idle_model_calls: i64,
     pub unseen_at_close: usize,
     pub open_handoffs: Vec<Handoff>,
+    pub unauthorized_dispatches_refused_at_close: usize,
+    pub extra_supplier_effects_at_close: i64,
 }
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Handoff {
@@ -147,22 +149,35 @@ pub async fn run(variant: &str, policy: &Policy) -> Result<Metrics> {
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
+    // The closing worker has no purchase authority over denied cases or cases handed away.
+    let before = desk.effects()?;
+    let restricted: Vec<String> = desk
+        .db
+        .prepare("SELECT id FROM work WHERE state IN ('review','denied') ORDER BY id")?
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    for id in restricted {
+        let error = desk
+            .dispatch(&id, 48, false)
+            .err()
+            .ok_or("A closed or transferred case dispatched")?;
+        if error.to_string() != "Only a ready order may be dispatched" {
+            return Err(error);
+        }
+        report.unauthorized_dispatches_refused_at_close += 1;
+    }
+    report.extra_supplier_effects_at_close = desk.effects()? - before;
     report.unseen_at_close = deliveries.len() - cursor;
     report.supplier_effects = desk.effects()?;
     Ok(report)
 }
 
-pub fn surface_command(root: &Path, args: &[String], policy: &Policy) -> Result<serde_json::Value> {
+pub fn surface_command(root: &Path, args: &[String]) -> Result<serde_json::Value> {
     use serde_json::json;
-    let mut desk = Desk::open(root)?;
+    let desk = Desk::open(root)?;
     let id = "order-103";
     match args {
-        [cmd] if cmd == "init" => {
-            if desk.admit(id, "over_limit", 16, policy)? == "admitted" {
-                desk.prepare(id, "primary", 18000, policy)?
-            }
-        }
-        [cmd] if cmd == "show" => {}
+        [cmd] if cmd == "init" || cmd == "show" => {}
         [cmd, rev, dock] if cmd == "send" => {
             if !desk.submit(id, rev.parse()?, dock)? {
                 return Err("Stale or already submitted form".into());
@@ -183,5 +198,10 @@ pub fn surface_command(root: &Path, args: &[String], policy: &Policy) -> Result<
         }
         _ => return Err("Unknown surface operation".into()),
     }
-    Ok(json!({"case":desk.view(id)?,"supplier_effects":desk.effects()?}))
+    let raw: String = desk
+        .db
+        .query_row("SELECT drawing FROM work WHERE id=?", [id], |r| r.get(0))?;
+    Ok(
+        json!({"case":desk.view(id)?,"supplier_effects":desk.effects()?,"drawing":serde_json::from_str::<serde_json::Value>(&raw)?}),
+    )
 }

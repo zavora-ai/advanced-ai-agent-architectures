@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   procurement:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: companion/autonomous-desk

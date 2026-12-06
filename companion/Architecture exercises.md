@@ -1,8 +1,8 @@
 # Architecture exercises
 
-Each chapter ends with one change to a working design. Follow the diagram and predict the result. In the practice project shown below, run the command once to see the failure. Edit the line marked with your exercise number and run the same command again. Compare the result with your prediction. For a hint or a worked answer, see Appendix A of the book. All transactions and provider responses in these exercises use local test data.
+Use the chapter drawing to predict a decision, run the matching local scenario, and compare its record with your prediction. Appendix A of the book gives hints and worked answers. All transactions and model responses in the exercises use local data.
 
-Open the named directory inside `companion/architecture-practice` before running its command. The two projects beside that directory, `companion/spares-desk` and `companion/agent-turn`, contain the worked chapter examples. Each exercise can be attempted on its own.
+For Chapters 1–12 and 17–20, start in the named project under [architecture-practice](architecture-practice/). Run the command, edit the indicated starter, then run it again. Adjacent [spares-desk](spares-desk/) and [agent-turn](agent-turn/) projects contain the worked versions. Chapters 17–20 retain starter markers 13–16 and their original test names. Chapters 13–16 use the [autonomous desk](autonomous-desk/README.md).
 
 ## 1. Quotation routing
 
@@ -172,9 +172,57 @@ In `accept`, the supplier compares the stored item and quantity with the new req
 
 An exact repeat returns the original receipt. Changing just the quantity fails. The supplier still has a single accepted purchase.
 
-## 13. Grading an agent against a receipt
+## 13. Admitting a stock shortage once
 
-An agent claims it reserved six units for order A. The warehouse has a receipt for six units on order B. Mark the two records that the evaluator must compare in Figure 13.1. Would counting this as a success change the apparent cost of the system?
+Open [autonomous-desk](autonomous-desk/README.md). A stock alert and a scheduled scan both identify `order-101`. Imagine using an incoming message ID for admission. How many cases would the two sources open? Now predict which alert consumes an admission when both use the same order key, and whether admission places a supplier order.
+
+```sh
+cargo run --locked -- admit
+```
+
+In [fixtures/policy.json](autonomous-desk/fixtures/policy.json), change `daily_admissions` from `4` to `1` and rerun the command. The stock alert opens the case, the scheduled scan returns `duplicate`, and the changed payload returns `conflict`. A different order now hits `daily_limit`. The supplier effect count stays at zero. Restore `daily_admissions` to `4`.
+
+## 14. Recovering a bounded purchase
+
+In [autonomous-desk](autonomous-desk/README.md), compare a planner that proposes the permitted backup supplier with one that proposes an unlisted supplier. Before running the commands, predict which case can produce a receipt after a lost reply.
+
+```sh
+cargo run --locked -- recover
+cargo run --locked -- recover unlisted
+```
+
+After a lost reply, should the replacement plan again, submit again, or read the supplier record by its original reference? For the backup supplier, follow the order from its checkpoint to `after_lost_reply` and `after_restart`. Compare the model call count across those records and count the supplier orders. The unlisted supplier leaves the case in review with zero supplier effects. Which host decision prevents the second purchase?
+
+## 15. Declining a generated purchase request
+
+In [autonomous-desk](autonomous-desk/README.md), run the scripted price change. The original approval should fail after repricing. Check the final receipt and what happens when the same approval is replayed.
+
+```sh
+cargo run --locked -- surface
+```
+
+Now use a fresh case in the local browser interface. Build the Rust executable, then start the Python server.
+
+```sh
+cargo build --locked
+python3 web.py
+```
+
+Open the buyer and operator URLs printed in the terminal. In the buyer view choose the north dock and send the form. In the operator view select “Reload current revision”, inspect the price, and choose “Deny purchase”. Check for a denied case and zero supplier effects. Stop the local server with Ctrl+C. Which action recorded the dock and which decided whether the purchase could proceed?
+
+## 16. Comparing an unattended desk with a scheduled desk
+
+In [autonomous-desk](autonomous-desk/README.md), run all three strategies on the same [48-hour event sequence](autonomous-desk/fixtures/trial.json).
+
+```sh
+cargo run --locked -- trial
+```
+
+Each completed scheduled order contributes its wait from arrival to receipt. What would change if the desk polled twice as often? In [fixtures/policy.json](autonomous-desk/fixtures/policy.json), change `poll_interval_hours` from `6` to `3`, then rerun. Compare `fixed_cron.activations` and `fixed_cron.arrival_to_receipt_hours` with the first run. Six-hour polling yields eight activations and 15 hours of combined wait. Three-hour polling yields sixteen activations and six hours of combined wait. Recheck the completion, review and model-call counts for the two event-driven desks. Identify a case that should wait for an event and one that needs a buyer. Would your choice of desk change if the offer expired in an hour? Restore the interval to `6`.
+
+## 17. Grading an agent against a receipt
+
+An agent claims it reserved six units for order A. The warehouse has a receipt for six units on order B. Mark the two records that the evaluator must compare in Figure 17.1. Would counting this as a success change the apparent cost of the system?
 
 Open `agent-turn/tests/verified_cost.rs` at `Exercise 13`. From `agent-turn`, run the following command.
 
@@ -186,9 +234,9 @@ Change the passing rule in `reservation_grade`. The claim and the receipt each c
 
 Across four checks of the same claim, only the matching order and quantity pass. All 90 cents spent still count toward the cost of that one verified result.
 
-## 14. Keeping a policy version across rollback
+## 18. Keeping a policy version across rollback
 
-One enquiry starts on a trial policy that asks for a pump serial number. The operator then restores the original policy, which allows a quote without it. On Figure 14.1 draw separate paths for an enquiry already in progress and a new enquiry.
+One enquiry starts on a trial policy that asks for a pump serial number. The operator then restores the original policy, which allows a quote without it. On Figure 18.1 draw separate paths for an enquiry already in progress and a new enquiry.
 
 Open `spares-desk/src/design.rs` at `Exercise 14`. From `spares-desk`, run the following command.
 
@@ -196,13 +244,13 @@ Open `spares-desk/src/design.rs` at `Exercise 14`. From `spares-desk`, run the f
 cargo test --locked ch14
 ```
 
-Change `case_policy` inside the Chapter 14 test. Decide which policy to use when the case carries an assigned version, and which to use when the case has no assignment. Run the command again.
+Change `case_policy` inside the `ch14` test. Decide which policy to use when the case carries an assigned version, and which to use when the case has no assignment. Run the command again.
 
 After rollback, the trial enquiry still asks for the serial number. A new enquiry receives the original policy’s quote decision. Explain why two enquiries can legitimately receive different decisions at that moment.
 
-## 15. Reconciling a restored service
+## 19. Reconciling a restored service
 
-The merchant restores a backup in which PO-301 is pending. The supplier kept operating and now has its receipt. Draw the direction of the first recovery call between the two services in Figure 15.1. Which service still knows what happened after the backup?
+The merchant restores a backup in which PO-301 is pending. The supplier kept operating and now has its receipt. Draw the direction of the first recovery call between the two services in Figure 19.1. Which service still knows what happened after the backup?
 
 Open `spares-desk/src/chapter_tests.rs` at `Exercise 15`. From `spares-desk`, run the following command.
 
@@ -214,7 +262,7 @@ In the restore test, select the local purchase state that needs a supplier looku
 
 The local state moves from pending to confirmed. The six-unit customer order survives and the supplier has exactly one acceptance. Explain why the recovery call reads the supplier before considering another purchase.
 
-## 16. Supplier settlement in the capstone
+## 20. Supplier settlement in the capstone
 
 The distributor has run its first day. Six seals arrive at 700 cents each. The supplier invoices 4,100 cents. Sketch the handoff from purchasing to receiving to accounts payable. Mark who owns the payment decision and where it must pause when records disagree.
 

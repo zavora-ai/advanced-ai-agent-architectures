@@ -1,0 +1,13 @@
+version: 1
+name: select_supplier
+description: Propose a supplier for a held shortage. The host checks authority and price.
+nodes:
+  propose:
+    llm:
+      model: fixture/planner
+      instruction: Choose one supplier ID from the quoted alternatives. Return only its ID.
+    input: "{{input}}"
+    output_key: candidate
+edges:
+  - [START, propose]
+  - [propose, END]

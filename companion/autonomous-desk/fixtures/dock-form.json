@@ -1,0 +1,11 @@
+{
+  "surfaceId":"receiving-dock","kind":"form","title":"Delivery details",
+  "components":[
+    {"id":"root","component":"Column","children":["dock","send-button"]},
+    {"id":"dock","component":"TextField","label":"Receiving dock","value":{"path":"/dock"}},
+    {"id":"send-label","component":"Text","text":"Send"},
+    {"id":"send-button","component":"Button","child":"send-label","action":{"event":{"name":"send"}}}
+  ],
+  "dataModel":{"dock":""},
+  "actions":[{"id":"send","label":"Send","tool":"request_purchase","args":{"dock":{"path":"/dock"}}}]
+}

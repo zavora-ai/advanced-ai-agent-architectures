@@ -1,0 +1,10 @@
+[
+  {"hour":1,"work":"order-101","kind":"standard"},
+  {"hour":2,"work":"order-101","kind":"standard"},
+  {"hour":7,"work":"order-102","kind":"alternative"},
+  {"hour":16,"work":"order-103","kind":"over_limit"},
+  {"hour":25,"work":"order-104","kind":"lost_reply"},
+  {"hour":26,"work":"order-104","kind":"lost_reply"},
+  {"hour":31,"work":"order-105","kind":"unknown"},
+  {"hour":37,"work":"order-106","kind":"standard"}
+]

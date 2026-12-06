@@ -1,0 +1,80 @@
+# Autonomous procurement desk
+
+Run a purchasing desk that receives stock notifications for SEAL-6. The desk may accept an eligible quote up to USD 120. A buyer can supply a delivery dock. A separate operator can approve or refuse an exception. The supplier writes a receipt for each accepted purchase.
+
+Use Rust 1.95.0. From the repository root, enter `companion/autonomous-desk`. The first build downloads dependencies. Each command creates fresh, temporary SQLite databases for the desk and supplier. The business data and model responses are fixed fixtures. No API key is required.
+
+| Chapter | Run | Find the implementation |
+|---|---|---|
+| 13 · Work admission | `cargo run --locked -- admit` | [Admission and work keys](src/desk.rs), [policy](fixtures/policy.json) |
+| 14 · Bounded planning and recovery | `cargo run --locked -- recover` | [ADK graph](planner.yaml), [model reservation and quote selection](src/planner.rs), [dispatch and reconciliation](src/desk.rs) |
+| 15 · Dynamic operator interfaces | `cargo run --locked -- surface` | [Drawing](fixtures/dock-form.json), [browser renderer and trusted operator routes](web.py), [commands](src/trial.rs) |
+| 16 · Autonomous operation over time | `cargo run --locked -- trial` | [Two-day delivery stream](fixtures/trial.json), [virtual clock and metrics](src/trial.rs) |
+
+## Chapter 13. Admit a business request once
+
+Two deliveries name `order-101`. Compare a warehouse shortage alert with a scheduled scan. The delivery IDs differ. Both ask for the same purchase, so the desk uses the order ID as its business key. The SQL transaction checks the existing request and remaining daily capacity before creating work. An existing key with changed terms returns `conflict`.
+
+Run `cargo run --locked -- admit`. Look for `admitted` on the first alert and `duplicate` on the scan. Three further requests fit the default limit of four. The last returns `daily_limit`. Supplier effects remain zero. A capacity refusal leaves admission to the caller. Production scheduling needs an explicit redelivery or pending queue for that case.
+
+**Exercise.** Set `daily_admissions` in `fixtures/policy.json` to 1. Predict which request is admitted, rerun the command and compare the four further requests. Restore the value to 4. The same scan is still a duplicate.
+
+**SDK path.** Run `cargo run --locked --features sdk-kernel -- admit` to construct each delivery with ADK v3 `WakeEvent` and `kernel_wake_run`. The receiving desk extracts the shared business key from the wake payload. The default command uses a direct delivery fixture. Both routes call the same admission transaction. The lab uses a manual clock and starts no resident kernel service.
+
+## Chapter 14. Choose a supplier and recover an order
+
+The primary supplier cannot fill the order. The worker reserves one model call before running the ADK v3 YAML graph. A `ScriptedLlm` emits a recorded supplier ID. Rust checks the proposed ID against the quoted alternative and applies the purchase limit to the supplier's price. The business case saves the decision in SQLite before it sends anything. The six-hour purchase authority expires at the first excluded hour. A late dispatch transfers the case to the purchasing lead.
+
+Run `cargo run --locked -- recover`. Read `checkpoint` first. The selected supplier is `backup`, with a quote of 11,000 cents. Read `after_lost_reply`. The supplier has written its order, and the desk still shows `dispatching`. The lab closes both connections, reopens the files, and looks up the stored order key and terms. `after_restart` contains `supplier/order-102`. The supplier has one effect.
+
+**Exercise.** Run `cargo run --locked -- recover unlisted`. The model proposes an ineligible supplier. Check for one model call, state `review` and zero supplier effects. Explain who prevented the purchase.
+
+## Chapter 15. Submit values and decide on the displayed terms
+
+The buyer sees a form to enter the dock. Its Send button requests a purchase. The operator sees the supplier, price, dock and current revision on a trusted page. The host accepts a decision only for the held revision. A changed quote invalidates an earlier decision. The supplier records the terms used by the accepted order.
+
+Run `cargo run --locked -- surface` to trace a price change from 18,000 to 19,000 cents, refusal of the old approval, submission of the south dock and one successful purchase. Replaying the approved revision leaves one supplier receipt.
+
+To use the two real browser pages, run:
+
+```sh
+cargo build --locked
+python3 web.py
+```
+
+Open both loopback URLs printed by the server. Use the buyer URL to enter `north` or `south`. Reload the operator page to see the held request. The operator URL contains a temporary local credential. Stop the server with Ctrl+C. Each new server starts the case at virtual hour 16.
+
+**Exercise.** Submit the north dock, reload the operator page and choose **Deny purchase**. Read `denied` and zero supplier effects on that page.
+
+The small renderer supports the component types in the supplied A2UI drawing. The Python host owns the approval controls. The same drawing is tested separately with ADK v3 `adk_surface::genui::Validator::forms()`, including a modified button that tries to impersonate an approval. Run `cargo test --locked --features sdk-ui --test genui` for that check. The browser exercise uses a local host implementation for identity and approval. The full SDK surface, threads and kernel-hosted agents are covered by the [upstream governed-form integration](https://github.com/zavora-ai/adk-rust/blob/e0a25a476ece00df131e3cd40362f66fa64ed06b/adk-surface/tests/genui_scenario_tests.rs).
+
+## Chapter 16. Compare three operating policies over 48 hours
+
+Run `cargo run --locked -- trial`. All three workers see eight dated deliveries for six business requests, share the same price cap, and face the same lost reply and over-limit quote. The scheduled worker checks at hours 0, 6, 12 and so on. The event worker applies the same rules on delivery. The third worker can consult the recorded model for an unresolved supplier. One model answer names an eligible alternative and one names an unknown supplier. The fixture operator refuses the over-limit quote. At the shift change, overdue open reviews transfer to the duty manager. The trial reopens SQLite and reads each pending work ID, owner and next check.
+
+| Measure | Every six hours | On delivery, rules | On delivery, rules and bounded planner |
+|---|---:|---:|---:|
+| Activations / idle activations | 8 / 2 | 8 / 2 | 8 / 2 |
+| Admitted / duplicates | 6 / 2 | 6 / 2 | 6 / 2 |
+| Completed / supplier effects | 3 / 3 | 3 / 3 | 4 / 4 |
+| Reviews / denials | 3 / 1 | 3 / 1 | 2 / 1 |
+| Model calls / calls on idle activations | 0 / 0 | 0 / 0 | 2 / 0 |
+| Aggregate hours from arrival to receipt | 15 | 0 | 0 |
+| Open cases handed to duty manager, due at hour 52 | 2 | 2 | 1 |
+
+An activation is a scheduled check or one event delivery. Idle means it admits no new business work. Delay sums whole virtual hours for completed cases only. Zero means that arrival and completion occupy the same clock hour. The trial models storage and authority failures. It assigns no wall-clock time to inference, networking or a person. On this fixture, the first two policies complete the same orders. The third also fills a shortage using the alternate supplier.
+
+**Exercise.** Change `poll_interval_hours` to 3. Predict the number of scheduled checks and the delay for the same three receipts. Rerun the trial. The scheduled worker checks 16 times. Its total delay falls to 6 hours. Restore the value to 6 before running the reference assertions.
+
+## Reproduce the checks
+
+```sh
+cargo test --locked
+cargo test --locked --features sdk-kernel,sdk-ui
+cargo build --locked
+npm ci --ignore-scripts
+npx playwright install chromium
+npm test
+```
+
+The first command checks all four chapters. The second includes the actual kernel wake constructor and generated-UI validator. The browser test opens separate buyer and operator pages, rejects an attempted buyer approval, revises a price, rejects the stale approval, accepts the current decision once and rejects a replay. Use Node 22 and Python 3 for that test. On a local machine with an existing Chromium installation, set `CHROMIUM_PATH` to its executable. The [CI workflow](../../.github/workflows/autonomous-desk.yml) uses a freshly installed Chromium.

@@ -1731,6 +1731,622 @@
   ]
  },
  {
+  "name": "One work item for a stock shortage",
+  "heading": "Standing goals and event admission",
+  "captions": [
+   "The buyer asks the purchasing desk to keep SEAL-6 in stock. A warehouse alert lets the desk investigate a shortage. Opening the enquiry requires no model call.",
+   "The morning scan finds the same shortage under a different event ID. The desk identifies the shortage by its business key and checks that key in the work register.",
+   "Two observations of the same episode produce one work item. The register recognizes the duplicate before spending another admission. When the daily allowance is exhausted, a new shortage waits."
+  ],
+  "nodes": [
+   {
+    "id": "goal",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Buyer’s standing goal",
+    "detail": "Keep SEAL-6 in stock"
+   },
+   {
+    "id": "desk",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Purchasing desk",
+    "detail": "Identify the shortage episode"
+   },
+   {
+    "id": "alert",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "record",
+    "title": "Warehouse alert",
+    "detail": "SEAL-6 is short"
+   },
+   {
+    "id": "scan",
+    "stage": 2,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Morning stock scan",
+    "detail": "Same shortage, new event ID"
+   },
+   {
+    "id": "key",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "record",
+    "title": "Business work key",
+    "detail": "One key per shortage episode"
+   },
+   {
+    "id": "reg",
+    "stage": 2,
+    "x": 1,
+    "y": 2,
+    "kind": "gate",
+    "title": "Admission register",
+    "detail": "Check key, then daily allowance"
+   },
+   {
+    "id": "duplicate",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "stop",
+    "title": "Duplicate observation",
+    "detail": "Existing work item retained"
+   },
+   {
+    "id": "full",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "stop",
+    "title": "Daily allowance spent",
+    "detail": "Defer new work"
+   },
+   {
+    "id": "one",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "record",
+    "title": "One admitted enquiry",
+    "detail": "Unique key saved before work"
+   }
+  ],
+  "edges": [
+   {
+    "a": "goal",
+    "b": "desk",
+    "route": "auto"
+   },
+   {
+    "a": "alert",
+    "b": "desk",
+    "route": "auto"
+   },
+   {
+    "a": "desk",
+    "b": "key",
+    "route": "auto"
+   },
+   {
+    "a": "scan",
+    "b": "desk",
+    "route": "auto"
+   },
+   {
+    "a": "key",
+    "b": "reg",
+    "route": "auto"
+   },
+   {
+    "a": "reg",
+    "b": "duplicate",
+    "route": "auto"
+   },
+   {
+    "a": "reg",
+    "b": "full",
+    "route": "auto"
+   },
+   {
+    "a": "reg",
+    "b": "one",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "One planning call and a recoverable purchase",
+  "heading": "Bounded planning and durable execution",
+  "captions": [
+   "The host reserves the one model call before asking for an alternative supplier. The model proposes a supplier and the host checks the choice and quoted price.",
+   "An allowed quote becomes a saved intent. The supplier can commit before its reply reaches the desk. A replacement looks up the original work key at the supplier.",
+   "The replacement compares the receipt’s supplier, price and receiving dock with the saved intent. A match completes the step. Missing or conflicting evidence keeps it open. The recorded call count prevents another planning attempt after the allowance is spent."
+  ],
+  "nodes": [
+   {
+    "id": "budget",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "gate",
+    "title": "Host reserves one call",
+    "detail": "Charge saved allowance first"
+   },
+   {
+    "id": "plan",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Planning model",
+    "detail": "Propose an alternative supplier"
+   },
+   {
+    "id": "gate",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "gate",
+    "title": "Host checks quote",
+    "detail": "Approved supplier and price"
+   },
+   {
+    "id": "stop",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "stop",
+    "title": "Planning stops",
+    "detail": "Call allowance spent"
+   },
+   {
+    "id": "supplier",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "actor",
+    "title": "Supplier",
+    "detail": "Commit purchase under work key"
+   },
+   {
+    "id": "saved",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Saved intent",
+    "detail": "Work key, supplier, price, dock"
+   },
+   {
+    "id": "lookup",
+    "stage": 2,
+    "x": 1,
+    "y": 2,
+    "kind": "record",
+    "title": "Supplier lookup by key",
+    "detail": "Receipt or missing record"
+   },
+   {
+    "id": "restart",
+    "stage": 2,
+    "x": 2,
+    "y": 2,
+    "kind": "actor",
+    "title": "Replacement worker",
+    "detail": "Restart after a lost reply"
+   },
+   {
+    "id": "open",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "stop",
+    "title": "Purchase stays open",
+    "detail": "Missing or conflicting receipt"
+   },
+   {
+    "id": "match",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "gate",
+    "title": "Worker checks terms",
+    "detail": "Match receipt to saved intent"
+   },
+   {
+    "id": "ok",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "record",
+    "title": "Completed purchase",
+    "detail": "Matching receipt recorded"
+   }
+  ],
+  "edges": [
+   {
+    "a": "budget",
+    "b": "plan",
+    "route": "auto"
+   },
+   {
+    "a": "plan",
+    "b": "gate",
+    "route": "auto"
+   },
+   {
+    "a": "gate",
+    "b": "saved",
+    "route": "auto"
+   },
+   {
+    "a": "saved",
+    "b": "supplier",
+    "route": "auto"
+   },
+   {
+    "a": "saved",
+    "b": "restart",
+    "route": "auto"
+   },
+   {
+    "a": "restart",
+    "b": "lookup",
+    "route": "auto"
+   },
+   {
+    "a": "supplier",
+    "b": "lookup",
+    "route": "auto"
+   },
+   {
+    "a": "lookup",
+    "b": "match",
+    "route": "auto"
+   },
+   {
+    "a": "match",
+    "b": "ok",
+    "route": "auto"
+   },
+   {
+    "a": "match",
+    "b": "open",
+    "route": "auto"
+   },
+   {
+    "a": "budget",
+    "b": "stop",
+    "route": "auto"
+   },
+   {
+    "a": "saved",
+    "b": "match",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "A generated form and a trusted approval",
+  "heading": "Dynamic operator interfaces and action approval",
+  "captions": [
+   "A quote exceeds the standing price limit. The generated form displays the quote and lets the operator choose a receiving dock. Submission asks the host to hold the proposed purchase.",
+   "The host validates the dock and the displayed revision, then records a held action. Its own approval control shows the supplier, price and dock and asks the operator to approve or decline.",
+   "Only a current approval for that held action releases the purchase. The supplier receipt proves execution. A refusal leaves the order unplaced. A stale revision or repeated decision has no new effect."
+  ],
+  "nodes": [
+   {
+    "id": "case",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Over-limit quote",
+    "detail": "Case, price and revision"
+   },
+   {
+    "id": "form",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Generated form",
+    "detail": "Read quote, choose dock"
+   },
+   {
+    "id": "submit",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "gate",
+    "title": "Host checks submission",
+    "detail": "Valid dock and current revision"
+   },
+   {
+    "id": "decide",
+    "stage": 2,
+    "x": 0,
+    "y": 2,
+    "kind": "gate",
+    "title": "Host checks decision",
+    "detail": "Current hold and revision?"
+   },
+   {
+    "id": "host",
+    "stage": 2,
+    "x": 0,
+    "y": 1,
+    "kind": "actor",
+    "title": "Host approval control",
+    "detail": "Operator approves or declines"
+   },
+   {
+    "id": "hold",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "record",
+    "title": "Held action",
+    "detail": "Case, supplier, price and dock"
+   },
+   {
+    "id": "ok",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "record",
+    "title": "Supplier receipt",
+    "detail": "One approved purchase"
+   },
+   {
+    "id": "decline",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "stop",
+    "title": "Operator declines",
+    "detail": "Order stays unplaced"
+   },
+   {
+    "id": "repeat",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "stop",
+    "title": "Stale or used decision",
+    "detail": "No new purchase"
+   },
+   {
+    "id": "old",
+    "stage": 3,
+    "x": 2,
+    "y": 1,
+    "kind": "stop",
+    "title": "Stale or repeated form",
+    "detail": "No new held action"
+   }
+  ],
+  "edges": [
+   {
+    "a": "case",
+    "b": "form",
+    "route": "auto"
+   },
+   {
+    "a": "form",
+    "b": "submit",
+    "route": "auto"
+   },
+   {
+    "a": "submit",
+    "b": "hold",
+    "route": "auto"
+   },
+   {
+    "a": "hold",
+    "b": "host",
+    "route": "auto"
+   },
+   {
+    "a": "host",
+    "b": "decide",
+    "route": "auto"
+   },
+   {
+    "a": "decide",
+    "b": "ok",
+    "route": "auto"
+   },
+   {
+    "a": "decide",
+    "b": "decline",
+    "route": "auto"
+   },
+   {
+    "a": "submit",
+    "b": "old",
+    "route": "auto"
+   },
+   {
+    "a": "decide",
+    "b": "repeat",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "An unattended purchasing run over 48 hours",
+  "heading": "Unattended operation and stop conditions",
+  "captions": [
+   "A simulated clock delivers two days of shortage events. The purchasing supervisor checks each business key, remaining budget and spending authority before dispatch.",
+   "Allowed purchases earn a supplier receipt. After a lost reply, the worker looks up the original key. Only matching evidence closes that case.",
+   "The operator immediately denies the 18,000-cent quote for order-103. That case ends without a purchase. The unknown supplier on order-105 leaves a review with the purchasing lead. At hour 48 the duty manager takes that open case, with the next review due at hour 52."
+  ],
+  "nodes": [
+   {
+    "id": "goal",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Standing mandate",
+    "detail": "Daily budget and price limit"
+   },
+   {
+    "id": "check",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "gate",
+    "title": "Purchasing supervisor",
+    "detail": "Check key, budget and terms"
+   },
+   {
+    "id": "wake",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "record",
+    "title": "48-hour clock",
+    "detail": "Shortage event or timed scan"
+   },
+   {
+    "id": "operator",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "gate",
+    "title": "Operator declines price",
+    "detail": "order-103 at 18,000 cents"
+   },
+   {
+    "id": "worker",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "actor",
+    "title": "Purchase worker",
+    "detail": "Send authorized terms once"
+   },
+   {
+    "id": "lead",
+    "stage": 3,
+    "x": 2,
+    "y": 1,
+    "kind": "actor",
+    "title": "Purchasing lead",
+    "detail": "order-105: unknown supplier"
+   },
+   {
+    "id": "denied",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "stop",
+    "title": "Price exception denied",
+    "detail": "Case ends without purchase"
+   },
+   {
+    "id": "lookup",
+    "stage": 2,
+    "x": 1,
+    "y": 2,
+    "kind": "gate",
+    "title": "Worker checks receipt",
+    "detail": "Use original key after timeout"
+   },
+   {
+    "id": "handoff",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "record",
+    "title": "Hour 48 handoff",
+    "detail": "Open supplier review transfers"
+   },
+   {
+    "id": "ok",
+    "stage": 2,
+    "x": 1,
+    "y": 3,
+    "kind": "record",
+    "title": "Completed case",
+    "detail": "Matching supplier receipt"
+   },
+   {
+    "id": "manager",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "actor",
+    "title": "Duty manager",
+    "detail": "Review order-105 at hour 52"
+   }
+  ],
+  "edges": [
+   {
+    "a": "goal",
+    "b": "check",
+    "route": "auto"
+   },
+   {
+    "a": "wake",
+    "b": "check",
+    "route": "auto"
+   },
+   {
+    "a": "check",
+    "b": "worker",
+    "route": "auto"
+   },
+   {
+    "a": "worker",
+    "b": "lookup",
+    "route": "auto"
+   },
+   {
+    "a": "lookup",
+    "b": "ok",
+    "route": "auto"
+   },
+   {
+    "a": "check",
+    "b": "operator",
+    "route": "auto"
+   },
+   {
+    "a": "operator",
+    "b": "denied",
+    "route": "auto"
+   },
+   {
+    "a": "check",
+    "b": "lead",
+    "route": "auto"
+   },
+   {
+    "a": "lead",
+    "b": "handoff",
+    "route": "auto"
+   },
+   {
+    "a": "handoff",
+    "b": "manager",
+    "route": "auto"
+   }
+  ]
+ },
+ {
   "name": "Receipt-based outcome evaluation",
   "heading": "Implementing a receipt-based outcome grade",
   "captions": [

@@ -1,0 +1,27 @@
+[package]
+name = "autonomous-desk"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[workspace]
+
+[features]
+sdk-ui = ["dep:adk-surface"]
+sdk-kernel = ["dep:adk-kernel"]
+
+[dependencies]
+adk-kernel = { version = "=3.0.0", optional = true, default-features = false }
+adk-graph = { version = "=3.0.0", features = ["yaml"] }
+adk-model = { version = "=3.0.0", default-features = false }
+adk-surface = { version = "=3.0.0", optional = true, default-features = false, features = ["genui"] }
+rusqlite = { version = "=0.39.0", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[profile.dev]
+debug = 0
+incremental = false

@@ -1,12 +1,14 @@
 # Advanced AI Agent Architectures — companion source
 
-James Karanja Maina. Book edition 1, 5 December 2026.
+James Karanja Maina. Twenty-chapter review edition, 6 December 2026.
 
-The four Rust projects are independent. Each includes a Cargo manifest, a lockfile and a Rust 1.95.0 toolchain pin. Install Rust with rustup and a C compiler suitable for your platform. The database inspection exercises also use the SQLite command-line program. Check it with `sqlite3 --version`. The first build downloads dependencies and compiles bundled SQLite. The default paths run locally with scripted model replies. Database contents, partner records and money are synthetic.
+The worked projects build independently. Run Cargo commands in the project named in the table. The autonomous desk also includes an operator interface that runs locally. Install Rust with rustup and a C compiler suitable for your platform. The database inspection exercises also use the SQLite command-line program. Check it with `sqlite3 --version`. The first database build downloads dependencies and compiles bundled SQLite. The default paths run locally with scripted model replies. Database contents, partner records and money are synthetic.
 
 ## Architecture exercises
 
-Open [Architecture exercises.md](<Architecture exercises.md>) for all sixteen starter commands. Each chapter asks for one design decision. Start in the named project under `architecture-practice`, run the command once, edit the line marked with the exercise number, and rerun. Chapter 10 uses the final comparison printed by the trial. The other chapters use a named test or test target. Keep the worked projects below for comparison.
+The [architecture exercises](<Architecture exercises.md>) cover all twenty chapters. For Chapters 1–12 and 17–20, edit the marked copy under `architecture-practice` and compare it with the worked project. Chapter 10 prints a before-and-after comparison. For Chapters 13–16, use the [autonomous desk](autonomous-desk/README.md) to follow a stock shortage across two shifts.
+
+The last four starter files keep their original identifiers. Manuscript Chapter 17 uses `Exercise 13`, Chapter 18 uses `Exercise 14`, Chapter 19 uses `Exercise 15`, and Chapter 20 uses `Exercise 16`. Use the commands below exactly as printed.
 
 ## Worked chapter examples
 
@@ -27,10 +29,18 @@ Enter the named project before running its command. The source tree includes the
 | 10. Coordination | agent-turn | `cargo run --locked --bin invoice-trial` | Compare four routes on 40 held-out invoices. With the peer budget set to two, 16 need review. |
 | 11. Design search | spares-desk | `cargo run --locked -- design` | Review the selected policy’s held-out decisions and forbidden-quote count. |
 | 12. Purchase authority | spares-desk | `cargo test --locked ch12` | A repeated purchase returns the same receipt. A changed quantity conflicts. |
-| 13. Evaluation | agent-turn | `cargo test --locked --test verified_cost` | A receipt for another order cannot count toward the verified total. |
-| 14. Release control | spares-desk | `cargo test --locked ch14` | Shadow comparison leaves the incumbent active. A canary case keeps its assigned version. |
-| 15. Disaster recovery | spares-desk | `cargo test --locked ch15` | Restore a pre-acceptance backup and reconcile the purchase against the newer supplier record. |
-| 16. Business close | spares-desk | `cargo run --locked -- cycle` | Compare both closes and account for the payment, outstanding delivery and stock movement. |
+| 13. Admit a stock alert | autonomous-desk | `cargo run --locked -- admit` | Follow duplicate alerts to the same shortage case. |
+| 14. Resume a bounded purchase | autonomous-desk | `cargo run --locked -- recover` | Check the remaining allowance and the supplier's receipt after restart. |
+| 15. Review a price exception | autonomous-desk | `cargo run --locked -- surface` | Inspect which order, revision and terms the operator can approve. |
+| 16. Compare two shifts | autonomous-desk | `cargo run --locked -- trial` | Compare scheduled rules, event-driven rules and an event-driven planner on the same eight deliveries. |
+| 17. Evaluation | agent-turn | `cargo test --locked --test verified_cost` | A receipt for another order cannot count toward the verified total. |
+| 18. Release control | spares-desk | `cargo test --locked ch14` | Shadow comparison leaves the incumbent active. A canary case keeps its assigned version. |
+| 19. Disaster recovery | spares-desk | `cargo test --locked ch15` | Restore a pre-acceptance backup and reconcile the purchase against the newer supplier record. |
+| 20. Business close | spares-desk | `cargo run --locked -- cycle` | Compare both closes and account for the payment, outstanding delivery and stock movement. |
+
+## Autonomous purchasing desk
+
+From [autonomous-desk](autonomous-desk/README.md), run the four commands in chapter order. The default scenarios use a recorded planner reply, synthetic supplier records, and a 48-hour virtual clock. For the Chapter 15 browser exercise, run `cargo build --locked` and then `python3 web.py`. Open the separate buyer and operator links it prints. Python 3 is required for this interface.
 
 ## Distributor
 
@@ -69,7 +79,7 @@ These projects adapt James Karanja Maina’s *Inside ADK-Rust v3* course. Both u
 
 ## References
 
-The adjacent searchable architecture atlas links to primary sources and the v3.0.0 feature manifests. The PDF guide contains the four part diagrams at a larger scale. The repository fixtures and application code here implement the specific operations named above. The book also examines other interfaces, including desktop control and live voice, with their independent integration requirements.
+The [searchable architecture atlas](<Architecture and research atlas.html>) links to primary sources and the v3.0.0 feature manifests. The [progression guide](<Architecture progression.pdf>) follows the architecture across five parts. The [figure index](../architectures/README.md) includes the three stages of each chapter pattern. The repository fixtures and application code here implement the specific operations named above. The book also examines other interfaces, including desktop control and live voice, with their independent integration requirements.
 
 ## Invoice architecture comparison
 

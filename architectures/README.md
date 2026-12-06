@@ -1,6 +1,8 @@
 # Chapter diagrams and worked labs
 
-These figures match the 16-chapter review manuscript. Read A first, follow the added decision in B, then trace the complete pattern in C. Use the stable pattern links below when chapter numbers change. The [chapter commands](../companion/README.md#worked-chapter-examples) list the expected result for each worked lab.
+These 60 drawings follow the 20 chapters of *Advanced AI Agent Architectures*. Read A first, follow the added decision in B, then trace the complete pattern in C. Use the stable pattern links below when chapter numbers change. The [chapter commands](../companion/README.md#worked-chapter-examples) list the expected result for each worked lab.
+
+The [autonomous purchasing overview](autonomous-agent.svg) connects the standing mandate, action policy, operator decision and supplier receipt. Chapters 13–16 trace those decisions individually.
 
 <a id="atomic-reservation"></a>
 
@@ -122,45 +124,93 @@ These figures match the 16-chapter review manuscript. Read A first, follow the a
 - [12B](artwork/patterns/pattern-12B.png) An allowed purchase gets a stable operation key. The supplier links that key to the terms and receipt. An identical retry can recover the original result.
 - [12C](artwork/patterns/pattern-12C.png) After a lost reply, the merchant compares its saved terms with the supplier record. A match confirms the purchase. Missing evidence leaves it unknown. Conflicting terms cause a dispute. A repeated reference alone cannot establish what was bought.
 
+<a id="standing-goals"></a>
+
+## 13. Standing goals and event admission
+
+[Worked project](../companion/autonomous-desk/) · [Practice exercises](../companion/Architecture%20exercises.md)
+
+Run `cargo run --locked -- admit` from the worked project directory.
+
+- [13A](artwork/patterns/pattern-13A.png) The buyer asks the purchasing desk to keep SEAL-6 in stock. A warehouse alert lets the desk investigate a shortage. Opening the enquiry requires no model call.
+- [13B](artwork/patterns/pattern-13B.png) The morning scan finds the same shortage under a different event ID. The desk identifies the shortage by its business key and checks that key in the work register.
+- [13C](artwork/patterns/pattern-13C.png) Two observations of the same episode produce one work item. The register recognizes the duplicate before spending another admission. When the daily allowance is exhausted, a new shortage waits.
+
+<a id="bounded-planning"></a>
+
+## 14. Bounded planning and durable execution
+
+[Worked project](../companion/autonomous-desk/) · [Practice exercises](../companion/Architecture%20exercises.md)
+
+Run `cargo run --locked -- recover` from the worked project directory.
+
+- [14A](artwork/patterns/pattern-14A.png) The host reserves the one model call before asking for an alternative supplier. The model proposes a supplier and the host checks the choice and quoted price.
+- [14B](artwork/patterns/pattern-14B.png) An allowed quote becomes a saved intent. The supplier can commit before its reply reaches the desk. A replacement looks up the original work key at the supplier.
+- [14C](artwork/patterns/pattern-14C.png) The replacement compares the receipt’s supplier, price and receiving dock with the saved intent. A match completes the step. Missing or conflicting evidence keeps it open. The recorded call count prevents another planning attempt after the allowance is spent.
+
+<a id="operator-approval"></a>
+
+## 15. Dynamic operator interfaces and action approval
+
+[Worked project](../companion/autonomous-desk/) · [Practice exercises](../companion/Architecture%20exercises.md)
+
+Run `cargo run --locked -- surface` from the worked project directory.
+
+- [15A](artwork/patterns/pattern-15A.png) A quote exceeds the standing price limit. The generated form displays the quote and lets the operator choose a receiving dock. Submission asks the host to hold the proposed purchase.
+- [15B](artwork/patterns/pattern-15B.png) The host validates the dock and the displayed revision, then records a held action. Its own approval control shows the supplier, price and dock and asks the operator to approve or decline.
+- [15C](artwork/patterns/pattern-15C.png) Only a current approval for that held action releases the purchase. The supplier receipt proves execution. A refusal leaves the order unplaced. A stale revision or repeated decision has no new effect.
+
+<a id="unattended-operation"></a>
+
+## 16. Unattended operation and stop conditions
+
+[Worked project](../companion/autonomous-desk/) · [Practice exercises](../companion/Architecture%20exercises.md)
+
+Run `cargo run --locked -- trial` from the worked project directory.
+
+- [16A](artwork/patterns/pattern-16A.png) A simulated clock delivers two days of shortage events. The purchasing supervisor checks each business key, remaining budget and spending authority before dispatch.
+- [16B](artwork/patterns/pattern-16B.png) Allowed purchases earn a supplier receipt. After a lost reply, the worker looks up the original key. Only matching evidence closes that case.
+- [16C](artwork/patterns/pattern-16C.png) The operator immediately denies the 18,000-cent quote for order-103. That case ends without a purchase. The unknown supplier on order-105 leaves a review with the purchasing lead. At hour 48 the duty manager takes that open case, with the next review due at hour 52.
+
 <a id="outcome-evaluation"></a>
 
-## 13. Receipt-based outcome evaluation
+## 17. Receipt-based outcome evaluation
 
 [Worked project](../companion/agent-turn/) · [Practice exercises](../companion/Architecture%20exercises.md)
 
-- [13A](artwork/patterns/pattern-13A.png) The evaluator takes an agent claim and the warehouse receipt. It checks both the order identifier and the quantity.
-- [13B](artwork/patterns/pattern-13B.png) The grade records whether the evidence supports the claim. An absent receipt or a receipt for another order cannot earn a verified success.
-- [13C](artwork/patterns/pattern-13C.png) Divide total cost across all attempts by the number of verified successes. Here only one of four receipt checks passes. At 90 cents of total cost that is 90 cents per verified result. With zero verified results the ratio is undefined.
+- [17A](artwork/patterns/pattern-17A.png) The evaluator takes an agent claim and the warehouse receipt. It checks both the order identifier and the quantity.
+- [17B](artwork/patterns/pattern-17B.png) The grade records whether the evidence supports the claim. An absent receipt or a receipt for another order cannot earn a verified success.
+- [17C](artwork/patterns/pattern-17C.png) Divide total cost across all attempts by the number of verified successes. Here only one of four receipt checks passes. At 90 cents of total cost that is 90 cents per verified result. With zero verified results the ratio is undefined.
 
 <a id="controlled-improvement"></a>
 
-## 14. Controlled release of an agent revision
+## 18. Controlled release of an agent revision
 
 [Worked project](../companion/spares-desk/) · [Practice exercises](../companion/Architecture%20exercises.md)
 
-- [14A](artwork/patterns/pattern-14A.png) A proposed agent revision runs alongside the active policy on the same case. Only the active policy serves the customer during this comparison.
-- [14B](artwork/patterns/pattern-14B.png) The release owner inspects the comparison and may admit a limited group of new cases to the candidate. Each admitted case keeps the version it was given.
-- [14C](artwork/patterns/pattern-14C.png) Rollback changes admission for new cases. A resumed case keeps its assigned version. Reviewed outcomes feed the design agent’s next proposal, which must pass the same shadow comparison and release decision.
+- [18A](artwork/patterns/pattern-18A.png) A proposed agent revision runs alongside the active policy on the same case. Only the active policy serves the customer during this comparison.
+- [18B](artwork/patterns/pattern-18B.png) The release owner inspects the comparison and may admit a limited group of new cases to the candidate. Each admitted case keeps the version it was given.
+- [18C](artwork/patterns/pattern-18C.png) Rollback changes admission for new cases. A resumed case keeps its assigned version. Reviewed outcomes feed the design agent’s next proposal, which must pass the same shadow comparison and release decision.
 
 <a id="disaster-recovery"></a>
 
-## 15. Service restoration with external reconciliation
+## 19. Service restoration with external reconciliation
 
 [Worked project](../companion/spares-desk/) · [Practice exercises](../companion/Architecture%20exercises.md)
 
-- [15A](artwork/patterns/pattern-15A.png) A merchant backup contains the orders and purchase states known when the backup was taken. Restoring it gives the service that earlier view.
-- [15B](artwork/patterns/pattern-15B.png) The supplier continued to process purchases after the snapshot. The recovery worker must compare restored pending intents with the supplier’s current receipts.
-- [15C](artwork/patterns/pattern-15C.png) Matching terms allow the worker to repair the local state without sending another purchase. Missing or contradictory receipts leave the intent open for review. The restored customer order and the supplier’s acceptance remain separate records.
+- [19A](artwork/patterns/pattern-19A.png) A merchant backup contains the orders and purchase states known when the backup was taken. Restoring it gives the service that earlier view.
+- [19B](artwork/patterns/pattern-19B.png) The supplier continued to process purchases after the snapshot. The recovery worker must compare restored pending intents with the supplier’s current receipts.
+- [19C](artwork/patterns/pattern-19C.png) Matching terms allow the worker to repair the local state without sending another purchase. Missing or contradictory receipts leave the intent open for review. The restored customer order and the supplier’s acceptance remain separate records.
 
 <a id="business-close"></a>
 
-## 16. Autonomous order lifecycle with verified settlement
+## 20. Autonomous order lifecycle with verified settlement
 
 [Worked project](../companion/spares-desk/) · [Practice exercises](../companion/Architecture%20exercises.md)
 
-- [16A](artwork/patterns/pattern-16A.png) The sales agent prepares a quote. Once the buyer accepts, an order reference links the accepted terms to the warehouse reservation.
-- [16B](artwork/patterns/pattern-16B.png) An accepted order creates separate cash and delivery obligations. Finance checks the bank evidence, and fulfilment checks delivery or return. The close can carry an outstanding shipment with an owner and due time.
-- [16C](artwork/patterns/pattern-16C.png) Replenishment adds a supplier order, a goods receipt and an invoice. Accounts payable can settle only when those records agree and payment is authorized. A mismatch stays with purchasing. A corrected invoice lets the same business resume and close with two fulfilled orders and one refund.
+- [20A](artwork/patterns/pattern-20A.png) The sales agent prepares a quote. Once the buyer accepts, an order reference links the accepted terms to the warehouse reservation.
+- [20B](artwork/patterns/pattern-20B.png) An accepted order creates separate cash and delivery obligations. Finance checks the bank evidence, and fulfilment checks delivery or return. The close can carry an outstanding shipment with an owner and due time.
+- [20C](artwork/patterns/pattern-20C.png) Replenishment adds a supplier order, a goods receipt and an invoice. Accounts payable can settle only when those records agree and payment is authorized. A mismatch stays with purchasing. A corrected invoice lets the same business resume and close with two fulfilled orders and one refund.
 
 ## Rebuild the diagrams
 

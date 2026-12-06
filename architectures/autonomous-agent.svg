@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 616" role="img" aria-labelledby="title desc">
+<title id="title">Autonomous purchasing agent</title>
+<desc id="desc">A stock event wakes a bounded agent that consults a model and saves progress. Policy sends exceptions to an operator. The purchasing service submits approved terms. A receipt from the supplier closes the work. An unknown result stays open for reconciliation.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#365869"/></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif}.heading{font-weight:700;font-size:23px;fill:#153742}.detail{font-size:17px;fill:#294755}.edge{fill:none;stroke:#365869;stroke-width:2.3;stroke-linejoin:round}.label{font-size:15px;fill:#284656}</style>
+<rect width="940" height="616" rx="14" fill="#f8fafb"/>
+<rect x="22" y="24" width="250" height="116" rx="10" fill="#e5f4f0" stroke="#38776d" stroke-width="1.4"/><rect x="35" y="41" width="4" height="23" rx="2" fill="#38776d"/><text class="heading" x="48" y="60">Work intake</text>
+<text class="detail" x="40" y="93">Stock alert or timer</text>
+<text class="detail" x="40" y="117">Open one item per shortage</text>
+<rect x="345" y="24" width="250" height="116" rx="10" fill="#e9f2fe" stroke="#42699b" stroke-width="1.4"/><rect x="358" y="41" width="4" height="23" rx="2" fill="#42699b"/><text class="heading" x="371" y="60">Agent runtime</text>
+<text class="detail" x="363" y="93">Choose the next step</text>
+<text class="detail" x="363" y="117">Stop at the turn limit</text>
+<rect x="668" y="24" width="250" height="116" rx="10" fill="#e9f2fe" stroke="#42699b" stroke-width="1.4"/><rect x="681" y="41" width="4" height="23" rx="2" fill="#42699b"/><text class="heading" x="694" y="60">Model</text>
+<text class="detail" x="686" y="93">Interpret a supplier reply</text>
+<text class="detail" x="686" y="117">Propose a tool and inputs</text>
+<rect x="22" y="221" width="250" height="116" rx="10" fill="#e5f4f0" stroke="#38776d" stroke-width="1.4"/><rect x="35" y="238" width="4" height="23" rx="2" fill="#38776d"/><text class="heading" x="48" y="257">Work record</text>
+<text class="detail" x="40" y="290">Order, budget and status</text>
+<text class="detail" x="40" y="314">Resume after a restart</text>
+<rect x="345" y="221" width="250" height="116" rx="10" fill="#fff2dc" stroke="#986828" stroke-width="1.4"/><rect x="358" y="238" width="4" height="23" rx="2" fill="#986828"/><text class="heading" x="371" y="257">Action policy</text>
+<text class="detail" x="363" y="290">Check supplier, amount</text>
+<text class="detail" x="363" y="314">and expiry before buying</text>
+<rect x="668" y="221" width="250" height="116" rx="10" fill="#fff2dc" stroke="#986828" stroke-width="1.4"/><rect x="681" y="238" width="4" height="23" rx="2" fill="#986828"/><text class="heading" x="694" y="257">Operator review</text>
+<text class="detail" x="686" y="290">Form shows revised terms</text>
+<text class="detail" x="686" y="314">Person approves or denies</text>
+<rect x="22" y="420" width="250" height="116" rx="10" fill="#e5f4f0" stroke="#38776d" stroke-width="1.4"/><rect x="35" y="437" width="4" height="23" rx="2" fill="#38776d"/><text class="heading" x="48" y="456">Receipt check</text>
+<text class="detail" x="40" y="489">Match order and terms</text>
+<text class="detail" x="40" y="513">Keep unknown results open</text>
+<rect x="345" y="420" width="250" height="116" rx="10" fill="#e9f2fe" stroke="#42699b" stroke-width="1.4"/><rect x="358" y="437" width="4" height="23" rx="2" fill="#42699b"/><text class="heading" x="371" y="456">Purchasing service</text>
+<text class="detail" x="363" y="489">Submit authorized terms</text>
+<text class="detail" x="363" y="513">Reuse the order reference</text>
+<rect x="668" y="420" width="250" height="116" rx="10" fill="#e5f4f0" stroke="#38776d" stroke-width="1.4"/><rect x="681" y="437" width="4" height="23" rx="2" fill="#38776d"/><text class="heading" x="694" y="456">Supplier system</text>
+<text class="detail" x="686" y="489">Records the purchase</text>
+<text class="detail" x="686" y="513">Returns a receipt on lookup</text>
+<path class="edge" d="M272 82 H341"/>
+<text class="label" x="307" y="70" text-anchor="middle">wake</text>
+<path class="edge" d="M599 82 H664"/>
+<path class="edge" d="M145 217 V178 H386 V144"/>
+<text class="label" x="212" y="168" text-anchor="middle">save / load</text>
+<path class="edge" d="M484 140 V217"/>
+<text class="label" x="494" y="180" text-anchor="start">proposed call</text>
+<path class="edge" d="M595 251 H664"/>
+<text class="label" x="630" y="239" text-anchor="middle">review</text>
+<path class="edge" d="M668 305 H599"/>
+<text class="label" x="632" y="328" text-anchor="middle">decision</text>
+<path class="edge" d="M486 337 V416"/>
+<text class="label" x="499" y="380" text-anchor="start">allowed terms</text>
+<path class="edge" d="M595 476 H664"/>
+<text class="label" x="631" y="464" text-anchor="middle">order</text>
+<path class="edge" d="M797 536 V570 H147 V540"/>
+<text class="label" x="468" y="597" text-anchor="middle">Supplier receipt or unresolved lookup</text>
+<path class="edge" d="M144 420 V341"/>
+<text class="label" x="153" y="382" text-anchor="start">record outcome</text>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(341 82) rotate(0)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(664 82) rotate(0)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(599 82) rotate(180)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(145 217) rotate(90)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(386 144) rotate(-90)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(484 217) rotate(90)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(664 251) rotate(0)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(599 305) rotate(180)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(486 416) rotate(90)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(664 476) rotate(0)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(147 540) rotate(-90)"/>
+<path d="M0 0 -9 -4 -9 4Z" fill="#365869" transform="translate(144 341) rotate(-90)"/>
+</svg>

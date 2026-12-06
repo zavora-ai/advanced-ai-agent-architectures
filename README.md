@@ -2,6 +2,16 @@
 
 Companion code and architecture diagrams for *Advanced AI Agent Architectures* by James Karanja Maina. The current snapshot matches the 16-chapter review manuscript and uses ADK-Rust 3.0.0. Model replies, stock records, invoices and payments in the default labs are local fixtures.
 
+## Autonomous agent architecture
+
+A stock alert wakes a purchasing agent. The agent can compare quotes on its own. The owner sets which suppliers it may use, how much it may spend and when it must ask for approval.
+
+![Autonomous purchasing architecture. Work intake wakes the agent. The action policy checks its proposed purchase and sends exceptions to an operator. The supplier receipt determines the recorded result.](architectures/autonomous-agent.svg)
+
+Follow one order. A quote within the owner's limit goes directly to purchasing. If the price exceeds the limit, the operator reviews the new terms. A refusal leaves the order unplaced. If the supplier accepts the order but its reply is lost, the worker looks up the original reference before considering another submission.
+
+The figure combines the model-and-tool loop in Google Cloud’s design guide with the book’s purchasing and recovery patterns. The dynamic approval form is part of the proposed autonomous-systems design. The current labs demonstrate resuming work and checking supplier receipts. [Google Cloud design patterns](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) · [Workflow recovery](architectures/README.md#durable-workflow) · [Purchase authority](architectures/README.md#purchase-authority)
+
 ## Run a first lab
 
 Install Rust using rustup and a C compiler for your platform. Each project pins Rust 1.95.0. The first build downloads the toolchain and dependencies. From the repository root, run the following commands.

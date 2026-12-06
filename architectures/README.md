@@ -1,6 +1,6 @@
 # Chapter diagrams and worked labs
 
-These 60 drawings follow the 20 chapters of *Advanced AI Agent Architectures*. Read A first, follow the added decision in B, then trace the complete pattern in C. Use the stable pattern links below when chapter numbers change. The [chapter commands](../companion/README.md#worked-chapter-examples) list the expected result for each worked lab.
+These 63 drawings follow the 21 chapters of *Advanced AI Agent Architectures*. Read A first, follow the added decision in B, then trace the complete pattern in C. Use the stable pattern links below when chapter numbers change. The [chapter commands](../companion/README.md#worked-chapter-examples) list the expected result for each worked lab.
 
 The [autonomous purchasing overview](autonomous-agent.svg) connects the standing mandate, action policy, operator decision and supplier receipt. Chapters 13–16 trace those decisions individually.
 
@@ -211,6 +211,16 @@ Run `cargo run --locked -- trial` from the worked project directory.
 - [20A](artwork/patterns/pattern-20A.png) The sales agent prepares a quote. Once the buyer accepts, an order reference links the accepted terms to the warehouse reservation.
 - [20B](artwork/patterns/pattern-20B.png) An accepted order creates separate cash and delivery obligations. Finance checks the bank evidence, and fulfilment checks delivery or return. The close can carry an outstanding shipment with an owner and due time.
 - [20C](artwork/patterns/pattern-20C.png) Replenishment adds a supplier order, a goods receipt and an invoice. Accounts payable can settle only when those records agree and payment is authorized. A mismatch stays with purchasing. A corrected invoice lets the same business resume and close with two fulfilled orders and one refund.
+
+<a id="bounded-peer-swarm"></a>
+
+## 21. Peer discovery and shared capacity
+
+[Worked lab and commands](../companion/agent-turn/inventory-swarm.md)
+
+- [21A](artwork/patterns/pattern-21A.png) Peer A reads East, due on day 1. Peer B reads West, due on day 2. Each order needs one replacement crate and one position on carrier C7. The two order records consume the first two reads.
+- [21B](artwork/patterns/pattern-21B.png) East’s order adds a C7 lookup to the shared board. West’s order requests the same key. The board skips the duplicate. Peer B spends the third read on the carrier board and shares its report of one C7 position.
+- [21C](artwork/patterns/pattern-21C.png) Only the dispatch owner reads the independent dispatch register. With a fourth read, one crate and one matching C7 position, it confirms East first by due day and holds West. At a cap of three the register is unread. In the disputed run it reports zero positions against the carrier’s one. Both cases hold both orders. The owner emits one decision in the in-memory session.
 
 ## Rebuild the diagrams
 

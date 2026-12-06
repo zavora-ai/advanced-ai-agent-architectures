@@ -27,6 +27,12 @@ jobs:
         run: cargo run --locked -- cycle
       - if: matrix.project == 'agent-turn'
         run: cargo run --locked --bin invoice-trial
+      - name: Run Chapter 21 inventory investigations
+        if: matrix.project == 'agent-turn'
+        run: |
+          cargo run --locked --bin inventory-swarm -- 4
+          cargo run --locked --bin inventory-swarm -- 3
+          cargo run --locked --bin inventory-swarm -- 4 --disputed
       - if: matrix.project == 'business-cases'
         run: |
           rustc --edition=2024 --test ../listings/turn_result.rs -o "$RUNNER_TEMP/turn-result-tests"

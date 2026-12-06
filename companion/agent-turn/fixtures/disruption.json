@@ -1,0 +1,11 @@
+{
+  "open_orders": ["East", "West"],
+  "evidence": {
+    "orders": {
+      "East": {"due_day": 1, "slot": "C7"},
+      "West": {"due_day": 2, "slot": "C7"}
+    },
+    "carrier_board": {"C7": 1}
+  },
+  "dispatch_register": {"available_crates": 1, "bookable_slots": {"C7": 1}}
+}

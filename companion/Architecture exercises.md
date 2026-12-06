@@ -275,3 +275,14 @@ cargo test --locked exercise16
 Implement one decision in `matches_invoice`. It already checks that the order is confirmed and the received quantity matches. Decide how the amount on the invoice must relate to the received goods. A corrected invoice arrives after the pause. Run the command again.
 
 On the incorrect invoice, stock stays at its opening value for day two, and no bill or supplier payment is posted. With a corrected invoice, the same saved business closes with two fulfilled orders and one refund. Name the record that lets finance resume.
+
+## 21. Testing a swarm’s evidence budget
+
+Open a terminal in your local `companion/agent-turn` folder. Run the comparison with four evidence reads, then change the last argument to three.
+
+```sh
+cargo run --locked --bin inventory-swarm -- 4
+cargo run --locked --bin inventory-swarm -- 3
+```
+
+Predict whether either branch can claim the slot without reading the dispatch register. Compare the decisions for East and West in both runs. Find the record that accounts for the difference and the component that decided who could receive the crate. [Worked lab](agent-turn/inventory-swarm.md)

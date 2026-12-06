@@ -1,6 +1,6 @@
 # Advanced AI Agent Architectures — companion source
 
-James Karanja Maina. Twenty-chapter review edition, 6 December 2026.
+James Karanja Maina. Twenty-one-chapter review edition, 6 December 2026.
 
 The worked projects build independently. Run Cargo commands in the project named in the table. The autonomous desk also includes an operator interface that runs locally. Install Rust with rustup and a C compiler suitable for your platform. The database inspection exercises also use the SQLite command-line program. Check it with `sqlite3 --version`. The first database build downloads dependencies and compiles bundled SQLite. The default paths run locally with scripted model replies. Database contents, partner records and money are synthetic.
 
@@ -8,7 +8,7 @@ If you are reading this page on GitHub, follow [Run a first lab](../README.md#ru
 
 ## Architecture exercises
 
-The [architecture exercises](<Architecture exercises.md>) cover all twenty chapters. For Chapters 1–12 and 17–20, edit the marked copy under `architecture-practice` and compare it with the worked project. Chapter 10 prints a before-and-after comparison. For Chapters 13–16, use the [autonomous desk](autonomous-desk/README.md) to follow a stock shortage across two shifts.
+The [architecture exercises](<Architecture exercises.md>) cover all twenty-one chapters. For Chapters 1–12 and 17–20, edit the marked copy under `architecture-practice` and compare it with the worked project. Chapter 10 prints a before-and-after comparison. For Chapters 13–16, use the [autonomous desk](autonomous-desk/README.md) to follow a stock shortage across two shifts.
 
 The last four starter files keep their original identifiers. Manuscript Chapter 17 uses `Exercise 13`, Chapter 18 uses `Exercise 14`, Chapter 19 uses `Exercise 15`, and Chapter 20 uses `Exercise 16`. Use the commands below exactly as printed.
 
@@ -39,6 +39,7 @@ Enter the named project before running its command. The source tree includes the
 | 18. Release control | spares-desk | `cargo test --locked ch14` | Shadow comparison leaves the incumbent active. A canary case keeps its assigned version. |
 | 19. Disaster recovery | spares-desk | `cargo test --locked ch15` | Restore a pre-acceptance backup and reconcile the purchase against the newer supplier record. |
 | 20. Business close | spares-desk | `cargo run --locked -- cycle` | Compare both closes and account for the payment, outstanding delivery and stock movement. |
+| 21. Peer coordination and bounded agent swarms | agent-turn | `cargo run --locked --bin inventory-swarm -- 4` | Follow the shared carrier check to the dispatch owner’s allocation. |
 
 ## Autonomous purchasing desk
 
@@ -81,7 +82,7 @@ These projects adapt James Karanja Maina’s *Inside ADK-Rust v3* course. Both u
 
 ## References
 
-The [searchable architecture atlas](<Architecture and research atlas.html>) links to primary sources and the v3.0.0 feature manifests. The [progression guide](<Architecture progression.pdf>) follows the architecture across five parts. The [figure index](../architectures/README.md) includes the three stages of each chapter pattern. The repository fixtures and application code here implement the specific operations named above. The book also examines other interfaces, including desktop control and live voice, with their independent integration requirements.
+The [searchable architecture atlas](<Architecture and research atlas.html>) links to primary sources and the v3.0.0 feature manifests. The [progression guide](<Architecture progression.pdf>) follows the architecture across six parts. The [figure index](../architectures/README.md) includes the three stages of each chapter pattern. The repository fixtures and application code here implement the specific operations named above. The book also examines other interfaces, including desktop control and live voice, with their independent integration requirements.
 
 ## Invoice architecture comparison
 

@@ -2942,5 +2942,167 @@
     "route": "auto"
    }
   ]
+ },
+ {
+  "name": "Peer discovery and shared capacity",
+  "heading": "Bounded peer coordination",
+  "captions": [
+   "Peer A reads East, due on day 1. Peer B reads West, due on day 2. Each order needs one replacement crate and one position on carrier C7. The two order records consume the first two reads.",
+   "East’s order adds a C7 lookup to the shared board. West’s order requests the same key. The board skips the duplicate. Peer B spends the third read on the carrier board and shares its report of one C7 position.",
+   "Only the dispatch owner reads the independent dispatch register. With a fourth read, one crate and one matching C7 position, it confirms East first by due day and holds West. At a cap of three the register is unread. In the disputed run it reports zero positions against the carrier’s one. Both cases hold both orders. The owner emits one decision in the in-memory session."
+  ],
+  "nodes": [
+   {
+    "id": "east",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Peer A reads East",
+    "detail": "Read 1: due day 1, uses C7"
+   },
+   {
+    "id": "question",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Two orders, one question",
+    "detail": "How many C7 slots exist?"
+   },
+   {
+    "id": "west",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "actor",
+    "title": "Peer B reads West",
+    "detail": "Read 2: due day 2, uses C7"
+   },
+   {
+    "id": "board",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Shared work board",
+    "detail": "Queue C7 once, skip repeat"
+   },
+   {
+    "id": "reader",
+    "stage": 2,
+    "x": 0,
+    "y": 1,
+    "kind": "actor",
+    "title": "Peer B reads carrier board",
+    "detail": "Read 3: one C7 slot"
+   },
+   {
+    "id": "facts",
+    "stage": 2,
+    "x": 0,
+    "y": 2,
+    "kind": "record",
+    "title": "Shared board evidence",
+    "detail": "Both due days and C7 count"
+   },
+   {
+    "id": "register",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "record",
+    "title": "Independent dispatch register",
+    "detail": "Read 4: one crate, C7 = 1 or 0"
+   },
+   {
+    "id": "owner",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "gate",
+    "title": "Dispatch owner",
+    "detail": "Earliest due first. Session decision."
+   },
+   {
+    "id": "partial",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "stop",
+    "title": "Partial: both held",
+    "detail": "Cap 3: dispatch register unread"
+   },
+   {
+    "id": "verified",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "record",
+    "title": "Verified: East confirmed",
+    "detail": "One crate, one slot. West held."
+   },
+   {
+    "id": "disputed",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "stop",
+    "title": "Conflict: both held",
+    "detail": "Carrier C7 = 1, dispatch C7 = 0"
+   }
+  ],
+  "edges": [
+   {
+    "a": "east",
+    "b": "question",
+    "route": "auto"
+   },
+   {
+    "a": "west",
+    "b": "question",
+    "route": "auto"
+   },
+   {
+    "a": "question",
+    "b": "board",
+    "route": "auto"
+   },
+   {
+    "a": "board",
+    "b": "reader",
+    "route": "auto"
+   },
+   {
+    "a": "reader",
+    "b": "facts",
+    "route": "auto"
+   },
+   {
+    "a": "facts",
+    "b": "owner",
+    "route": "auto"
+   },
+   {
+    "a": "register",
+    "b": "owner",
+    "route": "auto"
+   },
+   {
+    "a": "owner",
+    "b": "verified",
+    "route": "auto"
+   },
+   {
+    "a": "owner",
+    "b": "partial",
+    "route": "auto"
+   },
+   {
+    "a": "owner",
+    "b": "disputed",
+    "route": "auto"
+   }
+  ]
  }
 ]

@@ -4,7 +4,7 @@ Run a purchasing desk that receives stock notifications for SEAL-6. The desk may
 
 ## Run the first purchasing case
 
-If you are reading this on GitHub, download **Companion.source.and.architecture.atlas.zip** from the [book release](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/part-iv-review.1) and extract it. You can also use the companion you extracted from the publisher package or your existing clone. Open a terminal in the local folder that contains both `companion` and `architectures`.
+If you are reading this on GitHub, download **Companion.source.and.architecture.atlas.zip** from the [book release](https://github.com/zavora-ai/advanced-ai-agent-architectures/releases/tag/swarm-review) and extract it. You can also use the companion you extracted from the publisher package or your existing clone. Open a terminal in the local folder that contains both `companion` and `architectures`.
 
 With Rust installed through rustup and a C compiler available, run these commands.
 

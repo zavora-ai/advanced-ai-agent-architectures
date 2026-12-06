@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" role="img" aria-labelledby="title desc">
+  <title id="title">Who follows up when two orders name carrier slot C7?</title>
+  <desc id="desc">The single investigator uses its own list. In a supervisor design a specialist receives an assignment. In the swarm, the shared board admits one C7 request and a peer publishes the carrier count. Only the dispatch owner checks the independent register. One crate and one verified slot go to East, the earlier order. When the register is unread or contradicts the carrier, both orders are held. The output is a decision in the session.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #19343d }
+    .heading { font-size: 27px; font-weight: bold }
+    .row { font-size: 20px; font-weight: bold }
+    .body { font-size: 19px }
+    .note { font-size: 17px; fill: #38545a }
+    .wire { stroke:#38606a; stroke-width:2.2; fill:none; marker-end:url(#arrow) }
+    .rule { stroke: #bfcece; stroke-width: 1.4 }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#38606a"/></marker></defs>
+  <rect width="900" height="480" rx="14" fill="#f5f9f8"/>
+  <text class="heading" x="24" y="41">Who follows up when two orders name carrier slot C7?</text>
+  <text class="body" x="24" y="71">East is due on day 1, West on day 2. Each needs one crate and one C7 position.</text>
+  <path class="rule" d="M24 89H876 M24 154H876 M24 219H876 M24 284H876"/>
+  <text class="row" x="24" y="116">Single investigator</text><text class="note" x="24" y="140">Local work list</text>
+  <text class="body" x="225" y="116">Discover C7</text>
+  <text class="body" x="225" y="140">in order records</text>
+  <text class="body" x="445" y="116">Add the lookup</text>
+  <text class="body" x="445" y="140">to own list</text>
+  <text class="body" x="650" y="116">Same investigator reads</text>
+  <text class="body" x="650" y="140">the carrier board.</text>
+  <path class="wire" d="M392 121h34"/>
+  <path class="wire" d="M604 121h34"/>
+  <text class="row" x="24" y="181">Supervisor</text><text class="note" x="24" y="205">Central assignment</text>
+  <text class="body" x="225" y="181">Worker reports</text>
+  <text class="body" x="225" y="205">the C7 question</text>
+  <text class="body" x="445" y="181">Supervisor</text>
+  <text class="body" x="445" y="205">assigns lookup</text>
+  <text class="body" x="650" y="181">Specialist reads</text>
+  <text class="body" x="650" y="205">the carrier board.</text>
+  <path class="wire" d="M392 186h34"/>
+  <path class="wire" d="M604 186h34"/>
+  <text class="row" x="24" y="246">Peer swarm</text><text class="note" x="24" y="270">Shared work board</text>
+  <text class="body" x="225" y="246">Peers A and B</text>
+  <text class="body" x="225" y="270">request C7</text>
+  <text class="body" x="445" y="246">Board admits</text>
+  <text class="body" x="445" y="270">the key once</text>
+  <text class="body" x="650" y="246">Peer B reads the carrier</text>
+  <text class="body" x="650" y="270">board and shares its count.</text>
+  <path class="wire" d="M392 251h34"/>
+  <path class="wire" d="M604 251h34"/>
+  <rect x="14" y="299" width="872" height="169" rx="6" fill="#e3eeed"/>
+  <text class="row" x="26" y="327">The dispatch owner makes the allocation decision</text>
+  <text class="body" x="26" y="357">The owner compares the carrier count with the independent dispatch register.</text>
+  <text class="body" x="26" y="384">Four reads verify one crate and one C7 position. East is confirmed and West is held.</text>
+  <text class="body" x="26" y="411">An unread register or conflicting slot counts leave both orders held.</text>
+  <text class="note" x="26" y="450">The lab compares the single investigator and the swarm. Each produces one in-memory decision.</text>
+</svg>

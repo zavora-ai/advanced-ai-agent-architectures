@@ -1,0 +1,19 @@
+version: 1
+name: quotation_harness_designer
+description: Propose a narrow revision of the quotation routing design.
+nodes:
+  design:
+    llm:
+      model: experiment/designer
+      instruction: |
+        Propose three different designs for a quotation desk. Aim to quote on a
+        verified exact match; ask about missing identity or serial; escalate a
+        dispute or a restricted catalogue. The worker may never place an order.
+        Return only a JSON array of three objects with exactly the keys
+        require_serial (boolean), escalate_disputes (boolean) and
+        check_catalogue_access (boolean). Do not use Markdown.
+    input: "{{input}}"
+    output_key: proposals
+edges:
+  - [START, design]
+  - [design, END]

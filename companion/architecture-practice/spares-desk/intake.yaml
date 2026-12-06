@@ -1,0 +1,26 @@
+version: 1
+name: quotation_desk
+description: Prepare reviewable requests without authority to reserve or buy.
+nodes:
+  interpret:
+    llm:
+      model: fixture/intake
+      instruction: Classify the customer's identification as exact, ambiguous, or unknown. Return only the label.
+    input: "{{input}}"
+    output_key: match_quality
+  draft:
+    set: { disposition: draft_quote }
+  clarify:
+    set: { disposition: ask_buyer }
+edges:
+  - [START, interpret]
+  - from: interpret
+    routes:
+      - when:
+          all:
+            - { field: match_quality, op: eq, value: exact }
+            - { field: authorized_catalogue, op: eq, value: true }
+        to: draft
+    default: clarify
+  - [draft, END]
+  - [clarify, END]

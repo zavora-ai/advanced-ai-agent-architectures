@@ -1,0 +1,33 @@
+name: Companion labs
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  worked-projects:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [business-cases, spares-desk, agent-turn, design-handoff]
+    defaults:
+      run:
+        working-directory: companion/${{ matrix.project }}
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+      - if: matrix.project == 'design-handoff'
+        run: cargo run --locked
+      - if: matrix.project == 'spares-desk'
+        run: cargo run --locked -- cycle
+      - if: matrix.project == 'agent-turn'
+        run: cargo run --locked --bin invoice-trial
+      - if: matrix.project == 'business-cases'
+        run: |
+          rustc --edition=2024 --test ../listings/turn_result.rs -o "$RUNNER_TEMP/turn-result-tests"
+          "$RUNNER_TEMP/turn-result-tests"

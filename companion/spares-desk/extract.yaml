@@ -1,0 +1,12 @@
+version: 1
+name: extract_enquiry
+nodes:
+  extract:
+    llm:
+      model: fixture/extractor
+      instruction: Return JSON with quantity, the supporting word in evidence and a candidate part number. Use null for an unknown quantity or absent candidate. Cite only words in this message.
+    input: "{{message}}"
+    output_key: draft
+edges:
+  - [START, extract]
+  - [extract, END]

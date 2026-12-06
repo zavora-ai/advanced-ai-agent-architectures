@@ -1,0 +1,13 @@
+{
+  "model": "Fieldway E2",
+  "currency":"USD",
+  "revision":"FW-E2-LAB-01",
+  "description":"Illustrative longtail build for a two-child school-run enquiry.",
+  "components":[
+    {"sku":"FW-E2","name":"Fieldway electric longtail","width_mm":490,"price_cents":220000},
+    {"sku":"RAIL-DUO","name":"Passenger rail & footboards","width_mm":580,"price_cents":18500},
+    {"sku":"SEAT-PAIR","name":"Pair of passenger seats","width_mm":540,"price_cents":16000},
+    {"sku":"SETUP","name":"Workshop assembly & fitting","width_mm":0,"price_cents":7500}
+  ],
+  "shop_handling_margin_mm":40
+}

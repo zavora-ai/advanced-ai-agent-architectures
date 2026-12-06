@@ -1,0 +1,13 @@
+{
+  "supplier_event": "HUB-LATE-27",
+  "replacement_stock": 3,
+  "replacement_id": "H2",
+  "original_id": "H1",
+  "revised_dispatch_day": 9,
+  "reference_week": "training week, numbered working days",
+  "orders": [
+    ["B201",5],["B202",5],["B203",5],["B204",5],
+    ["B205",10],["B206",10],["B207",10],["B208",10],
+    ["B209",11],["B210",11],["B211",11],["B212",11]
+  ]
+}

@@ -1,0 +1,229 @@
+# Architecture exercises
+
+Each chapter ends with one change to a working design. Follow the diagram and predict the result. In the practice project shown below, run the command once to see the failure. Edit the line marked with your exercise number and run the same command again. Compare the result with your prediction. For a hint or a worked answer, see Appendix A of the book. All transactions and provider responses in these exercises use local test data.
+
+Open the named directory inside `companion/architecture-practice` before running its command. The two projects beside that directory, `companion/spares-desk` and `companion/agent-turn`, contain the worked chapter examples. Each exercise can be attempted on its own.
+
+## 1. Quotation routing
+
+A buyer asks for a quote. The model reports whether the part is an exact match. The application knows whether this buyer may use the catalogue. Sketch two arrows out of the parts desk. Label one “draft a quote” and the other “ask the buyer.” Where should an exact match go if catalogue access is missing?
+
+Open `spares-desk/quotation-route.yaml` at `Exercise 01`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked exercise01
+```
+
+The two conditions are already in the file. The word `any` lets either one open the draft route. Choose the condition that requires both. Leave the warehouse off the quotation route. Run the command again.
+
+An exact, permitted request reaches the draft. An ambiguous part or missing access sends the request back to the buyer. Which service could actually reserve the stock?
+
+## 2. Validating model output
+
+The buyer writes “six.” The model returns a quantity of 7 and cites the word “six.” Both fields have the expected data types. On Figure 2.1, mark where a proposed quantity becomes usable by the application.
+
+Open `spares-desk/src/chapter_tests.rs` at `Exercise 02`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked ch02
+```
+
+In `supported_quantity`, the code already converts the buyer’s word to a number called `expected`. Change the last check so a proposed quantity must agree with that number. Run the command again.
+
+The test accepts six, rejects seven and follows a later correction to four. Explain why checking that the quantity is positive would accept the wrong answer.
+
+## 3. Registering a read-only tool
+
+A buyer supplies the serial prefix A. The catalogue identifies PS-40-A. The stock lookup exists in Rust, but the agent has only been given catalogue search. Trace the next tool call on Figure 3.1. What information is missing from the answer?
+
+Open `agent-turn/tests/pump_lookup.rs` at `Exercise 03`. From `agent-turn`, run the following command.
+
+```sh
+cargo test --locked --test pump_lookup
+```
+
+Find the agent builder. Use the catalogue search registration as an example and register the existing read-only `stock` tool beside it. Run the command again.
+
+An ambiguous enquiry reads only the catalogue. The exact enquiry reads the catalogue and then stock, and gets six available units. Identify the tool that produced the number.
+
+## 4. Scoping agent memory
+
+Buyer A changed the delivery address from West Yard to East Yard. Buyer B uses North Yard. Both ask about delivery. Mark the buyer identity on the memory lookup in Figure 4.1. Predict which record each buyer should get.
+
+Open `agent-turn/tests/stock_memory.rs` at `Exercise 04`. From `agent-turn`, run the following command.
+
+```sh
+cargo test --locked --test stock_memory
+```
+
+The test issues one search per buyer. Change the search request to use the identity of the buyer making that request. The memory service already excludes expired entries. Run the command again.
+
+A gets only the current East Yard record. B gets only North Yard. Explain which part of the request keeps the two histories separate.
+
+## 5. Resuming a saved workflow
+
+A supplier accepts PO-301 while the purchasing worker is stopped. Another purchase, PO-302, has no supplier receipt. On Figure 5.1, trace the replacement worker from its saved position to the supplier lookup. Which identifier must survive the restart?
+
+Open `spares-desk/src/chapter_tests.rs` at `Exercise 05`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked ch05
+```
+
+In the Chapter 5 test, change the execution identifier that the replacement passes to the graph. Reuse the identifier under which the first worker saved this purchase. Run the command again.
+
+The replacement confirms PO-301 and leaves PO-302 unconfirmed. The supplier still has one purchase. Explain what the checkpoint remembers and what only the supplier can confirm.
+
+## 6. Verifying a computer action
+
+A worker clicks Allocate in a supplier portal. The click completes, but the worker cannot read the supplier’s allocation record. On Figure 6.1, place the point at which the worker has enough evidence to tell the buyer that the allocation succeeded.
+
+Open `agent-turn/tests/portal.rs` at `Exercise 06`. From `agent-turn`, run the following command.
+
+```sh
+cargo test --locked --test portal
+```
+
+Change the result returned when `receipt_visible` is false. The nearby branch for a missing allocation reference shows how the adapter reports an action whose effect it cannot verify. Run the command again.
+
+A visible matching receipt completes the task. A hidden receipt leaves the action unverified after one submission. An expired form produces zero submissions. Would another click resolve the missing evidence?
+
+## 7. Handling interrupted agent turns
+
+During a voice call, a buyer changes “six” to “two.” A stock lookup from the first turn finishes late. Mark the turn that owns the result on Figure 7.1. A reservation from that same turn may already have reached the warehouse. How should the two results differ?
+
+Open `agent-turn/tests/voice_turn.rs` at `Exercise 07`. From `agent-turn`, run the following command.
+
+```sh
+cargo test --locked --test voice_turn
+```
+
+Change the final `None` branch of `complete`. This branch handles an old lookup with no warehouse operation key. Keep the existing handling for a current lookup and a dispatched reservation. Run the command again.
+
+The current lookup can inform the answer. The old lookup is ignored. The reservation still leads to a receipt check using its original key.
+
+## 8. Limiting a generated program’s tools
+
+A generated program compares supplier prices. It asks its Rust host for catalogue offers. A second program asks to place an order. Trace where control passes from the interpreter to Rust in Figure 8.1. Which request should the host answer?
+
+Open `agent-turn/tests/pack_prices.rs` at `Exercise 08`. From `agent-turn`, run the following command.
+
+```sh
+cargo test --locked --test pack_prices
+```
+
+Change the host’s tool-name check in `calculate_with`. Permit the existing catalogue lookup. The script and the price calculation are already supplied. Run the command again.
+
+The price comparison completes with the expected pack totals. The second program gets “Tool unavailable.” Identify the component that enforces the limit even if a generated script asks for more.
+
+## 9. Waking a long-running agent
+
+The supplier sends the same reply twice. The first delivery wakes a worker that checks fresh stock and records a decision. Trace the second delivery from the wake event to the stored enquiry in Figure 9.1. Should it start another agent turn?
+
+Open `spares-desk/src/chapter_tests.rs` at `Exercise 09`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked ch09
+```
+
+In `replay_supplier_reply`, change the condition that skips completed work. Only an enquiry whose stored phase is `waiting` can use this reply. Run the command again.
+
+Two deliveries start one agent turn. With four units free, the desk drafts one fallback quote. With too little stock, it sends the case to review. Neither outcome starts the agent again on duplicate delivery.
+
+## 10. Comparing a single agent and a swarm
+
+The swarm used fewer reads than the single agent on the same invoices. Figure 10.1 shows that they also started with different records. Does a team explain the saving? Write down one change that would let you test that explanation.
+
+Open `agent-turn/src/bin/invoice-trial.rs` at `Exercise 10`. From `agent-turn`, run the following command.
+
+```sh
+cargo run --locked --bin invoice-trial
+```
+
+Change the order of sources for `Role::Single` only. Have it read the receiving record (`receipt`) first, the purchase order second and the supplement last. Keep the other routes and the 40 held-out invoices fixed. Run the command again.
+
+Compare the single and swarm rows before and after the edit. Record reads and decisions supported by evidence. In one sentence, explain whether these invoices justify a swarm on read count alone.
+
+## 11. Separating design and evaluation
+
+A design agent proposes three quotation policies. Four development cases help select a policy. Five separate cases measure how well the selected policy handles new inputs. On Figure 11.1, mark the first point where those five cases may be opened.
+
+Open `spares-desk/src/design.rs` at `Exercise 11`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked exercise11
+```
+
+The search loop scores every candidate. Select the case set it may use there. Leave the later evaluation of the selected candidate in place. Run the command again.
+
+The selected policy gets five held-out decisions correct and issues zero forbidden quotes. The archive gives the experiment no release authority. Explain what you could no longer infer if all candidates saw the five cases during selection.
+
+## 12. Binding a purchase to one operation key
+
+The desk sends PO-301 for six seals. The response is lost. It sends the same purchase again, then a request under PO-301 for five seals. At the supplier boundary in Figure 12.1, mark which request may reuse the first receipt.
+
+Open `spares-desk/src/recovery.rs` at `Exercise 12`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked ch12
+```
+
+In `accept`, the supplier compares the stored item and quantity with the new request. Decide whether a change in either field or in both fields should cause a conflict. Change the one condition. Run the command again.
+
+An exact repeat returns the original receipt. Changing just the quantity fails. The supplier still has a single accepted purchase.
+
+## 13. Grading an agent against a receipt
+
+An agent claims it reserved six units for order A. The warehouse has a receipt for six units on order B. Mark the two records that the evaluator must compare in Figure 13.1. Would counting this as a success change the apparent cost of the system?
+
+Open `agent-turn/tests/verified_cost.rs` at `Exercise 13`. From `agent-turn`, run the following command.
+
+```sh
+cargo test --locked --test verified_cost
+```
+
+Change the passing rule in `reservation_grade`. The claim and the receipt each contain an order identifier and a quantity. Decide what must match for the evaluator to award credit. Run the command again.
+
+Across four checks of the same claim, only the matching order and quantity pass. All 90 cents spent still count toward the cost of that one verified result.
+
+## 14. Keeping a policy version across rollback
+
+One enquiry starts on a trial policy that asks for a pump serial number. The operator then restores the original policy, which allows a quote without it. On Figure 14.1 draw separate paths for an enquiry already in progress and a new enquiry.
+
+Open `spares-desk/src/design.rs` at `Exercise 14`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked ch14
+```
+
+Change `case_policy` inside the Chapter 14 test. Decide which policy to use when the case carries an assigned version, and which to use when the case has no assignment. Run the command again.
+
+After rollback, the trial enquiry still asks for the serial number. A new enquiry receives the original policy’s quote decision. Explain why two enquiries can legitimately receive different decisions at that moment.
+
+## 15. Reconciling a restored service
+
+The merchant restores a backup in which PO-301 is pending. The supplier kept operating and now has its receipt. Draw the direction of the first recovery call between the two services in Figure 15.1. Which service still knows what happened after the backup?
+
+Open `spares-desk/src/chapter_tests.rs` at `Exercise 15`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked ch15
+```
+
+In the restore test, select the local purchase state that needs a supplier lookup. The `reconcile` call already checks the order, item and quantity and writes the result to the restored database. Run the command again.
+
+The local state moves from pending to confirmed. The six-unit customer order survives and the supplier has exactly one acceptance. Explain why the recovery call reads the supplier before considering another purchase.
+
+## 16. Supplier settlement in the capstone
+
+The distributor has run its first day. Six seals arrive at 700 cents each. The supplier invoices 4,100 cents. Sketch the handoff from purchasing to receiving to accounts payable. Mark who owns the payment decision and where it must pause when records disagree.
+
+Open `spares-desk/src/cycle.rs` at `Exercise 16`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked exercise16
+```
+
+Implement one decision in `matches_invoice`. It already checks that the order is confirmed and the received quantity matches. Decide how the amount on the invoice must relate to the received goods. A corrected invoice arrives after the pause. Run the command again.
+
+On the incorrect invoice, stock stays at its opening value for day two, and no bill or supplier payment is posted. With a corrected invoice, the same saved business closes with two fulfilled orders and one refund. Name the record that lets finance resume.

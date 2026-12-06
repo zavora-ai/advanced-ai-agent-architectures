@@ -1,0 +1,2330 @@
+[
+ {
+  "name": "Availability lookup and atomic reservation",
+  "heading": "Atomic conditional updates",
+  "captions": [
+   "An availability lookup answers a question. The sales desk asks the warehouse how many units are free and can use the count to prepare a quote.",
+   "Accepting a quote starts a different operation. The warehouse checks available stock again as it tries to reserve the requested units.",
+   "With six free, two readers can both quote six. Only the warehouse can commit a reservation. Its conditional update produces one six-unit hold and one refusal when both buyers request all six."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Sales desk",
+    "detail": "Receives an enquiry"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Warehouse balance",
+    "detail": "10 on hand, 4 reserved"
+   },
+   {
+    "id": "C",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "actor",
+    "title": "Sales desk",
+    "detail": "Quotes the count"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Accepted quote",
+    "detail": "Buyer requests a hold"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Warehouse transaction",
+    "detail": "Recheck free units; reserve"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Reservation receipt",
+    "detail": "One order holds six"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "stop",
+    "title": "Refusal",
+    "detail": "Zero free at second attempt"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "G",
+    "route": "auto",
+    "label": "denied"
+   },
+   {
+    "a": "B",
+    "b": "E",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Source-validated extraction",
+  "heading": "Source attribution and business rule validation",
+  "captions": [
+   "The extractor turns the buyer’s message into a draft. Each quantity still needs evidence from that message.",
+   "A schema checks the field type. A second check compares the proposed value with the words in the current request. Seven is a valid integer even when the buyer wrote six.",
+   "A supported quantity can enter the request. A missing, ambiguous or unsupported quantity goes back to the buyer. A candidate part number still needs a catalogue lookup before the desk can quote it."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Buyer message",
+    "detail": "Current request"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Extractor",
+    "detail": "Proposes fields"
+   },
+   {
+    "id": "C",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "record",
+    "title": "Candidate fields",
+    "detail": "Quantity and quoted words"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "gate",
+    "title": "Application schema check",
+    "detail": "Is quantity an integer?"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Source check by app",
+    "detail": "Compare with current message"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Validated quantity",
+    "detail": "Six agrees with buyer text"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "stop",
+    "title": "Ask or correct",
+    "detail": "Hold lookup until rechecked"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "G",
+    "route": "auto",
+    "label": "unsupported"
+   },
+   {
+    "a": "D",
+    "b": "G",
+    "route": "auto",
+    "label": "invalid"
+   },
+   {
+    "a": "A",
+    "b": "E",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Bounded tool-calling loop",
+  "heading": "Tool dispatch and runtime authorization",
+  "captions": [
+   "A request reaches one agent. The agent can answer or ask a question as soon as it has enough information.",
+   "The model can request a tool. The application checks the tool and its arguments, runs an allowed lookup and returns the result to the same agent for its next decision.",
+   "Trace the result back to the agent. Two catalogue matches justify a clarification. One identified part permits a stock lookup. A denied call returns a denial without execution, and a run at its iteration limit stops."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Buyer request",
+    "detail": "Identify a pump seal"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Agent decision",
+    "detail": "Choose the next step"
+   },
+   {
+    "id": "C",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "stop",
+    "title": "Reply or clarify",
+    "detail": "Finish the turn"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Runner policy",
+    "detail": "Is this lookup permitted?"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "actor",
+    "title": "Read-only lookup",
+    "detail": "Catalogue or stock"
+   },
+   {
+    "id": "F",
+    "stage": 2,
+    "x": 2,
+    "y": 2,
+    "kind": "record",
+    "title": "Recorded tool response",
+    "detail": "Part match or stock count"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Policy denial",
+    "detail": "Zero tool executions"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "stop",
+    "title": "Agent iteration limit",
+    "detail": "Four iterations: stop"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "B",
+    "route": "rightloop",
+    "label": "tool result"
+   },
+   {
+    "a": "D",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "B",
+    "route": "side"
+   },
+   {
+    "a": "B",
+    "b": "H",
+    "route": "side"
+   }
+  ]
+ },
+ {
+  "name": "Scoped memory with order-bound confirmation",
+  "heading": "Entity-scoped retrieval across sessions",
+  "captions": [
+   "The agent reads the current session to interpret what this buyer means by “the last one.” The conversation identifies today’s request.",
+   "The same agent can search memory for a saved preference. The buyer identifier limits whose history it reads, and expiry limits which entries can still be used.",
+   "The desk asks for today’s destination when evidence is missing or stale. The order service records the address accepted for this shipment. An old order remains evidence of an earlier delivery."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Current session",
+    "detail": "This buyer and enquiry"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Parts agent",
+    "detail": "Resolve the destination"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Buyer-scoped search",
+    "detail": "Filter by buyer and expiry"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Preference search result",
+    "detail": "Current address or no match"
+   },
+   {
+    "id": "E",
+    "stage": 3,
+    "x": 2,
+    "y": 0,
+    "kind": "gate",
+    "title": "Buyer confirms address",
+    "detail": "Ask for the current address"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "record",
+    "title": "Order service saves",
+    "detail": "Accepted shipping address"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "stop",
+    "title": "Hold the order",
+    "detail": "Buyer has not confirmed"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "B",
+    "route": "side",
+    "label": "found"
+   },
+   {
+    "a": "B",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "outerright",
+    "label": "accepted"
+   },
+   {
+    "a": "E",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto",
+    "label": "no match"
+   }
+  ]
+ },
+ {
+  "name": "Checkpointed recovery with an external receipt",
+  "heading": "Local checkpoints and external receipts",
+  "captions": [
+   "The purchase worker saves its intent before dispatch. The purchase reference, item and quantity identify what the worker intended to do.",
+   "The supplier can commit the purchase before the worker saves the acknowledgment. The local checkpoint and the supplier receipt now describe different parts of the same operation.",
+   "A replacement resumes the saved execution and uses the purchase reference to read the supplier receipt. Matching terms confirm PO-301. Missing or conflicting evidence keeps the purchase open for review."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Purchase worker",
+    "detail": "Prepare the purchase"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Merchant intent",
+    "detail": "Reference, item, quantity"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "actor",
+    "title": "Supplier",
+    "detail": "Accept once per reference"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Supplier lookup",
+    "detail": "Receipt by key, or no row"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Graph checkpoint",
+    "detail": "Thread and next node"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "actor",
+    "title": "Replacement worker",
+    "detail": "Resume the same thread"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "gate",
+    "title": "Merchant checks terms",
+    "detail": "Match key, item and quantity"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "stop",
+    "title": "Confirmed intent",
+    "detail": "Save matching receipt"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 1,
+    "y": 1,
+    "kind": "stop",
+    "title": "Keep purchase open",
+    "detail": "Missing or conflicting receipt"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "A",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto",
+    "label": "resume"
+   },
+   {
+    "a": "F",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "G",
+    "route": "auto",
+    "label": "receipt"
+   },
+   {
+    "a": "G",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "I",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Verified computer use",
+  "heading": "Target identity and observation freshness",
+  "captions": [
+   "The adapter observes the supplier page and prepares an action against a particular account, item and quantity.",
+   "Just before submission, the adapter checks the target and permission again. If the session has expired, it stops before any click reaches the supplier.",
+   "After an authorized click, read the supplier allocation independently. A matching record verifies the action. An unavailable receipt leaves it unverified and calls for a lookup before another submission."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Portal adapter",
+    "detail": "Observe current page"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Action preview",
+    "detail": "Target, account and terms"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "gate",
+    "title": "Adapter authorizes",
+    "detail": "Fresh target and valid scope?"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "actor",
+    "title": "Actuator",
+    "detail": "Submit once"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "stop",
+    "title": "Stop before click",
+    "detail": "Changed target or no grant"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "gate",
+    "title": "Adapter reads allocation",
+    "detail": "Match order, item and units"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "record",
+    "title": "Verified allocation",
+    "detail": "Receipt matches six SEAL-6"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "stop",
+    "title": "Unverified commit",
+    "detail": "No readable receipt"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "stop",
+    "title": "Verification failed",
+    "detail": "Receipt has different terms"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto",
+    "label": "allowed"
+   },
+   {
+    "a": "C",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "H",
+    "route": "auto",
+    "label": "unavailable"
+   },
+   {
+    "a": "F",
+    "b": "I",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Turn-scoped handling of asynchronous results",
+  "heading": "Late tool results after turn interruption",
+  "captions": [
+   "A voice request starts a turn. Each tool request records the turn that initiated it.",
+   "When a result arrives, the handler reads its turn and operation key. A new voice turn can stop playback while work from the earlier turn is still outstanding.",
+   "Use a lookup from the active turn and discard an old lookup. A dispatched reservation carries its warehouse key into receipt checking, even after interruption. Stopping audio changes what the buyer hears immediately."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Voice session",
+    "detail": "Receive speech or correction"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Turn identifier",
+    "detail": "Attach to each tool call"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "record",
+    "title": "Late tool result",
+    "detail": "Turn and operation key"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "gate",
+    "title": "Voice handler checks key",
+    "detail": "Read result or dispatched write?"
+   },
+   {
+    "id": "E",
+    "stage": 3,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Voice handler checks turn",
+    "detail": "Compare call turn to active turn"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "stop",
+    "title": "Use lookup",
+    "detail": "Turn IDs match"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "stop",
+    "title": "Ignore stale lookup",
+    "detail": "Turn IDs differ"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "actor",
+    "title": "Warehouse lookup",
+    "detail": "Use original reservation key"
+   },
+   {
+    "id": "I",
+    "stage": 2,
+    "x": 0,
+    "y": 2,
+    "kind": "stop",
+    "title": "Stop playback",
+    "detail": "When the caller interrupts"
+   },
+   {
+    "id": "J",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "record",
+    "title": "Reservation found",
+    "detail": "Use recorded order and units"
+   },
+   {
+    "id": "K",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "stop",
+    "title": "No verified receipt",
+    "detail": "Leave reservation unresolved"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto",
+    "label": "read"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "H",
+    "route": "auto",
+    "label": "write"
+   },
+   {
+    "a": "A",
+    "b": "I",
+    "route": "outerleft"
+   },
+   {
+    "a": "H",
+    "b": "J",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "K",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Host-governed CodeAct execution",
+  "heading": "Sandbox limits and host tool permissions",
+  "captions": [
+   "The agent writes a calculation. An interpreter runs the program inside a sandbox.",
+   "A tool request pauses the interpreter. The host checks the requested name and arguments, then supplies catalogue data or refuses the call.",
+   "The resumed program returns price rows. A separate host check recomputes the packs, delivered quantity and cost. Only checked rows reach purchasing. A script that asks to place an order stops at the tool check."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "CodeAct agent",
+    "detail": "Generate a calculation"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Sandboxed interpreter",
+    "detail": "Execute generated code"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "gate",
+    "title": "Rust host checks call",
+    "detail": "Allow catalogue_offers only"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Catalogue results",
+    "detail": "Requested family only"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "stop",
+    "title": "Refuse the call",
+    "detail": "Unregistered operation"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Program output",
+    "detail": "Proposed price rows"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "gate",
+    "title": "Rust checks price rows",
+    "detail": "Recompute packs and price"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "actor",
+    "title": "Accepted offer rows",
+    "detail": "Pass checked prices to buyer"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "stop",
+    "title": "Reject incorrect rows",
+    "detail": "E.g. carton total differs"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "B",
+    "route": "rightloop",
+    "label": "resume"
+   },
+   {
+    "a": "C",
+    "b": "E",
+    "route": "auto",
+    "label": "denied"
+   },
+   {
+    "a": "B",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "I",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Event-driven recovery of an agent case",
+  "heading": "Wake events and resume conditions",
+  "captions": [
+   "The agent saves the case before it waits. The record identifies the buyer’s request, the acceptable fallback and the question still outstanding.",
+   "A supplier reply identifies the saved case. The harness checks its phase before creating a replacement turn. A repeat delivery for a case already handled stops here.",
+   "The new worker receives the buyer’s saved terms and a fresh stock read. It records one quote or sends the case to stock review. Processing the same reply a second time produces no second agent turn."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Quotation worker",
+    "detail": "Save before waiting"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Case journal",
+    "detail": "Request, fallback and phase"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "record",
+    "title": "Supplier wake event",
+    "detail": "Case ID; reply available"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Harness checks phase",
+    "detail": "Only wake a waiting case"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "stop",
+    "title": "Skip duplicate",
+    "detail": "Reply already handled"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "actor",
+    "title": "Quotation worker",
+    "detail": "Load request and fallback"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "record",
+    "title": "Current free stock",
+    "detail": "Read before deciding"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "record",
+    "title": "Worker chooses quantity",
+    "detail": "Requested, else fallback"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "record",
+    "title": "Save one quote",
+    "detail": "Selected quantity fits"
+   },
+   {
+    "id": "J",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "stop",
+    "title": "Stock review",
+    "detail": "Neither quantity fits"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "I",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "J",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Coordination patterns under one evidence rule",
+  "heading": "Routing, supervised teams and bounded peer coordination",
+  "captions": [
+   "A single agent chooses a read tool. Its result returns to that same agent, which can read again or make an invoice decision.",
+   "A supervisor can delegate a source lookup. The specialist reads its assigned record and reports back. Compare who gets the result in this row with who gets it in the single-agent row.",
+   "The fixed workflow reads all three sources. A peer can pass the evidence to another peer until it can decide or the visit budget runs out. All four routes use the same invoice rule. On 40 held-out invoices, starting the single agent at receiving reduced its reads from 96 to 88, matching the peer route."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Single agent",
+    "detail": "Choose a source"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Read tool",
+    "detail": "Return one record"
+   },
+   {
+    "id": "C",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "stop",
+    "title": "Apply invoice rule",
+    "detail": "Agent or supervisor decides"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 0,
+    "y": 1,
+    "kind": "actor",
+    "title": "Supervisor",
+    "detail": "Select reader; decide on report"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "actor",
+    "title": "Specialist",
+    "detail": "Read one source"
+   },
+   {
+    "id": "F",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Source record",
+    "detail": "Reference and quantity"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "actor",
+    "title": "Fixed workflow",
+    "detail": "Predetermined reads"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "record",
+    "title": "All three sources",
+    "detail": "Order, receipt, supplement"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "gate",
+    "title": "Apply invoice rule",
+    "detail": "Workflow decides"
+   },
+   {
+    "id": "J",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "actor",
+    "title": "Receiving peer",
+    "detail": "Check receiving record first"
+   },
+   {
+    "id": "K",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "actor",
+    "title": "Next eligible peer",
+    "detail": "Evidence travels with handoff"
+   },
+   {
+    "id": "L",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "stop",
+    "title": "Peer decision or review",
+    "detail": "At visit limit, refer to reviewer"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "A",
+    "route": "under",
+    "label": "result"
+   },
+   {
+    "a": "A",
+    "b": "C",
+    "route": "top"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "E",
+    "route": "under",
+    "label": "record"
+   },
+   {
+    "a": "E",
+    "b": "D",
+    "route": "under",
+    "label": "report"
+   },
+   {
+    "a": "G",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "I",
+    "route": "auto"
+   },
+   {
+    "a": "J",
+    "b": "K",
+    "route": "auto"
+   },
+   {
+    "a": "K",
+    "b": "L",
+    "route": "auto"
+   },
+   {
+    "a": "J",
+    "b": "L",
+    "route": "under",
+    "label": "enough evidence"
+   },
+   {
+    "a": "D",
+    "b": "C",
+    "route": "auto"
+   }
+  ],
+  "rule_rows": [
+   [
+    "Ordered 100; received 96 + 4 signed; billed 100",
+    "Match quantities"
+   ],
+   [
+    "Ordered 100; received 96 + 0 extra; billed 100",
+    "Dispute quantity"
+   ],
+   [
+    "Receiving search finds no receipt",
+    "Await receipt"
+   ],
+   [
+    "Peer visit limit reached before evidence is complete",
+    "Send to review"
+   ]
+  ]
+ },
+ {
+  "name": "Agent-generated design with held-out evaluation",
+  "heading": "Development data and held-out evaluation",
+  "captions": [
+   "A design agent proposes candidate policies. Each candidate describes when another agent should quote, ask a question or send an enquiry to review.",
+   "Score the candidates on the same development cases. Select an eligible candidate before opening the separate evaluation cases.",
+   "The independent check receives one selected policy and the held-out cases. Its report goes to the release owner. The design agent can propose a change, and the holder of release authority decides whether any change reaches customers."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Design agent",
+    "detail": "Propose routing rules"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Candidate policies",
+    "detail": "Three proposal slots"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "gate",
+    "title": "Search controller",
+    "detail": "Best score; no forbidden quotes"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Frozen candidate",
+    "detail": "All four development cases pass"
+   },
+   {
+    "id": "E",
+    "stage": 3,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Independent grader",
+    "detail": "Grade on five held-out cases"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Held-out cases",
+    "detail": "Unavailable to selection"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "record",
+    "title": "Evaluation report",
+    "detail": "Correct and forbidden counts"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "actor",
+    "title": "Release owner",
+    "detail": "Approve or retain incumbent"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "stop",
+    "title": "Retain incumbent",
+    "detail": "Failed check or owner declines"
+   },
+   {
+    "id": "J",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "record",
+    "title": "Approved release",
+    "detail": "Owner records approval"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "I",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "J",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "I",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Authorized, idempotent external purchase",
+  "heading": "Idempotency keys for external writes",
+  "captions": [
+   "A purchase begins with the terms the buyer authorized. The purchasing service checks the item and quantity against the spending mandate.",
+   "An allowed purchase gets a stable operation key. The supplier links that key to the terms and receipt. An identical retry can recover the original result.",
+   "After a lost reply, the merchant compares its saved terms with the supplier record. A match confirms the purchase. Missing evidence leaves it unknown. Conflicting terms cause a dispute. A repeated reference alone cannot establish what was bought."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Purchase terms",
+    "detail": "Item, quantity and mandate"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "gate",
+    "title": "Purchasing checks grant",
+    "detail": "SEAL-6; one to twelve units"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "record",
+    "title": "Merchant intent",
+    "detail": "Stable key and terms"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "gate",
+    "title": "Supplier checks key",
+    "detail": "Compare saved item and units"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "record",
+    "title": "Supplier lookup result",
+    "detail": "Receipt by key or no record"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "stop",
+    "title": "Conflicting retry",
+    "detail": "Supplier refuses change"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "gate",
+    "title": "Merchant checks terms",
+    "detail": "Read intent and supplier result"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "record",
+    "title": "Confirm purchase",
+    "detail": "Matching key, item and units"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "stop",
+    "title": "Unknown or disputed",
+    "detail": "No record / different terms"
+   },
+   {
+    "id": "J",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "stop",
+    "title": "Refuse purchase",
+    "detail": "Outside delegated mandate"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "F",
+    "route": "auto",
+    "label": "terms differ"
+   },
+   {
+    "a": "E",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "G",
+    "route": "auto",
+    "label": "intent"
+   },
+   {
+    "a": "G",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "I",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "J",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Receipt-based outcome evaluation",
+  "heading": "Implementing a receipt-based outcome grade",
+  "captions": [
+   "The evaluator takes an agent claim and the warehouse receipt. It checks both the order identifier and the quantity.",
+   "The grade records whether the evidence supports the claim. An absent receipt or a receipt for another order cannot earn a verified success.",
+   "Divide total cost across all attempts by the number of verified successes. Here only one of four receipt checks passes. At 90 cents of total cost that is 90 cents per verified result. With zero verified results the ratio is undefined."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Agent claim",
+    "detail": "Promised order and units"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "gate",
+    "title": "Outcome evaluator",
+    "detail": "Match order and quantity"
+   },
+   {
+    "id": "C",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "record",
+    "title": "Warehouse receipt",
+    "detail": "Actual order and units"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "record",
+    "title": "Recorded grade",
+    "detail": "Match = verified; else no credit"
+   },
+   {
+    "id": "E",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "record",
+    "title": "Total attempt cost",
+    "detail": "Include unsuccessful work"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "gate",
+    "title": "Cost evaluator",
+    "detail": "Count verified successes"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "stop",
+    "title": "Zero verified successes",
+    "detail": "Cost per success undefined"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "record",
+    "title": "Positive verified count",
+    "detail": "All costs / verified count"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "F",
+    "route": "auto",
+    "label": "count"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto",
+    "label": "cost"
+   },
+   {
+    "a": "F",
+    "b": "G",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "H",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Controlled release of an agent revision",
+  "heading": "Shadow testing, canary releases and rollback",
+  "captions": [
+   "A proposed agent revision runs alongside the active policy on the same case. Only the active policy serves the customer during this comparison.",
+   "The release owner inspects the comparison and may admit a limited group of new cases to the candidate. Each admitted case keeps the version it was given.",
+   "Rollback changes admission for new cases. A resumed case keeps its assigned version. Reviewed outcomes feed the design agent’s next proposal, which must pass the same shadow comparison and release decision."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Policy pair",
+    "detail": "Incumbent and candidate"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "actor",
+    "title": "Shadow evaluator",
+    "detail": "Compare decisions; count violations"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "actor",
+    "title": "Release owner",
+    "detail": "Reviews evidence; sets exposure"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "gate",
+    "title": "Admission service",
+    "detail": "Assign active version on entry"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "record",
+    "title": "Saved case version",
+    "detail": "Pinned when case was admitted"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "actor",
+    "title": "Resumed case",
+    "detail": "Use its saved version"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "actor",
+    "title": "Owner orders rollback",
+    "detail": "Violation or stop threshold"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "stop",
+    "title": "New case assignment",
+    "detail": "Current active version"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "actor",
+    "title": "Design agent",
+    "detail": "Propose the next revision"
+   },
+   {
+    "id": "J",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "record",
+    "title": "Reviewed case results",
+    "detail": "Decisions and policy violations"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "G",
+    "b": "D",
+    "route": "auto",
+    "label": "restore"
+   },
+   {
+    "a": "C",
+    "b": "G",
+    "route": "outerright"
+   },
+   {
+    "a": "D",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "J",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "J",
+    "route": "auto"
+   },
+   {
+    "a": "J",
+    "b": "I",
+    "route": "auto",
+    "label": "feedback"
+   },
+   {
+    "a": "I",
+    "b": "A",
+    "route": "outerleft"
+   },
+   {
+    "a": "J",
+    "b": "C",
+    "route": "auto"
+   }
+  ]
+ },
+ {
+  "name": "Service restoration with external reconciliation",
+  "heading": "Backup, restoration and external reconciliation",
+  "captions": [
+   "A merchant backup contains the orders and purchase states known when the backup was taken. Restoring it gives the service that earlier view.",
+   "The supplier continued to process purchases after the snapshot. The recovery worker must compare restored pending intents with the supplier’s current receipts.",
+   "Matching terms allow the worker to repair the local state without sending another purchase. Missing or contradictory receipts leave the intent open for review. The restored customer order and the supplier’s acceptance remain separate records."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "record",
+    "title": "Merchant backup",
+    "detail": "Snapshot at an earlier time"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Restored merchant",
+    "detail": "Pending purchase intents"
+   },
+   {
+    "id": "C",
+    "stage": 2,
+    "x": 2,
+    "y": 0,
+    "kind": "actor",
+    "title": "Recovery worker",
+    "detail": "Look up the operation key"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Supplier lookup by key",
+    "detail": "Receipt or no matching record"
+   },
+   {
+    "id": "E",
+    "stage": 3,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Recovery worker checks",
+    "detail": "Compare item and quantity"
+   },
+   {
+    "id": "F",
+    "stage": 3,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Repair merchant intent",
+    "detail": "Store matching supplier receipt"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "stop",
+    "title": "Purchasing review",
+    "detail": "Missing or conflicting receipt"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "G",
+    "route": "auto",
+    "label": "unresolved"
+   }
+  ]
+ },
+ {
+  "name": "Autonomous order lifecycle with verified settlement",
+  "heading": "End-of-day reconciliation invariants",
+  "captions": [
+   "The sales agent prepares a quote. Once the buyer accepts, an order reference links the accepted terms to the warehouse reservation.",
+   "An accepted order creates separate cash and delivery obligations. Finance checks the bank evidence, and fulfilment checks delivery or return. The close can carry an outstanding shipment with an owner and due time.",
+   "Replenishment adds a supplier order, a goods receipt and an invoice. Accounts payable can settle only when those records agree and payment is authorized. A mismatch stays with purchasing. A corrected invoice lets the same business resume and close with two fulfilled orders and one refund."
+  ],
+  "nodes": [
+   {
+    "id": "A",
+    "stage": 1,
+    "x": 0,
+    "y": 0,
+    "kind": "actor",
+    "title": "Sales agent",
+    "detail": "Draft a quote"
+   },
+   {
+    "id": "B",
+    "stage": 1,
+    "x": 1,
+    "y": 0,
+    "kind": "record",
+    "title": "Buyer accepts quote",
+    "detail": "Order ID and agreed terms"
+   },
+   {
+    "id": "C",
+    "stage": 1,
+    "x": 2,
+    "y": 0,
+    "kind": "actor",
+    "title": "Warehouse",
+    "detail": "Reserve against the order"
+   },
+   {
+    "id": "D",
+    "stage": 2,
+    "x": 0,
+    "y": 1,
+    "kind": "record",
+    "title": "Cash evidence",
+    "detail": "Capture, refund, bank feed"
+   },
+   {
+    "id": "E",
+    "stage": 2,
+    "x": 1,
+    "y": 1,
+    "kind": "gate",
+    "title": "Close controller",
+    "detail": "Match cash; check ownership"
+   },
+   {
+    "id": "F",
+    "stage": 2,
+    "x": 2,
+    "y": 1,
+    "kind": "record",
+    "title": "Fulfilment evidence",
+    "detail": "Delivery or return receipt"
+   },
+   {
+    "id": "G",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "kind": "record",
+    "title": "Authorized supplier order",
+    "detail": "Replenish under mandate"
+   },
+   {
+    "id": "H",
+    "stage": 3,
+    "x": 1,
+    "y": 2,
+    "kind": "gate",
+    "title": "Payables checks terms",
+    "detail": "Order, dock receipt and bill"
+   },
+   {
+    "id": "I",
+    "stage": 3,
+    "x": 0,
+    "y": 2,
+    "kind": "actor",
+    "title": "Accounts payable",
+    "detail": "Settle within authority"
+   },
+   {
+    "id": "J",
+    "stage": 3,
+    "x": 1,
+    "y": 3,
+    "kind": "stop",
+    "title": "Purchasing review",
+    "detail": "Mismatch: hold payment"
+   },
+   {
+    "id": "K",
+    "stage": 3,
+    "x": 0,
+    "y": 3,
+    "kind": "stop",
+    "title": "Hold the close",
+    "detail": "Unmatched cash or unowned work"
+   },
+   {
+    "id": "L",
+    "stage": 3,
+    "x": 2,
+    "y": 3,
+    "kind": "record",
+    "title": "Accepted close",
+    "detail": "Cash matched; open work owned"
+   }
+  ],
+  "edges": [
+   {
+    "a": "A",
+    "b": "B",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "C",
+    "route": "auto"
+   },
+   {
+    "a": "B",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "F",
+    "route": "auto"
+   },
+   {
+    "a": "D",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "F",
+    "b": "E",
+    "route": "auto"
+   },
+   {
+    "a": "C",
+    "b": "G",
+    "route": "outerright",
+    "label": "replenish"
+   },
+   {
+    "a": "G",
+    "b": "H",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "I",
+    "route": "auto"
+   },
+   {
+    "a": "I",
+    "b": "D",
+    "route": "auto"
+   },
+   {
+    "a": "H",
+    "b": "J",
+    "route": "auto",
+    "label": "mismatch"
+   },
+   {
+    "a": "J",
+    "b": "H",
+    "route": "side"
+   },
+   {
+    "a": "E",
+    "b": "K",
+    "route": "auto"
+   },
+   {
+    "a": "E",
+    "b": "L",
+    "route": "auto"
+   }
+  ]
+ }
+]

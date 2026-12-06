@@ -1,0 +1,26 @@
+version: 1
+name: field_service_intake
+description: Triage service reports into a proposed work queue.
+nodes:
+  assess:
+    llm:
+      model: fixture/triage
+      instruction: Describe the visit as routine, urgent, or uncertain. Reply with only the label.
+    input: "{{input}}"
+    output_key: assessment
+  standard_queue:
+    set: { disposition: standard_queue }
+  desk_review:
+    set: { disposition: desk_review }
+edges:
+  - [START, assess]
+  - from: assess
+    routes:
+      - when:
+          all:
+            - { field: assessment, op: eq, value: routine }
+            - { field: telemetry, op: eq, value: clear }
+        to: standard_queue
+    default: desk_review
+  - [standard_queue, END]
+  - [desk_review, END]

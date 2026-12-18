@@ -6,9 +6,11 @@ First get a local copy of the project using the [setup instructions](../README.m
 
 ## 1. Quotation routing
 
-A buyer asks for a quote. The model reports whether the part is an exact match. The application knows whether this buyer may use the catalogue. Sketch two arrows out of the parts desk. Label one “draft a quote” and the other “ask the buyer.” Where should an exact match go if catalogue access is missing?
+Both buyers qualify for a quote and each asks for the last six seals. How many reservation receipts can the warehouse issue? In the worked project `companion/spares-desk`, run `cargo run --locked -- race` and check your prediction.
 
-Open `spares-desk/quotation-route.yaml` at `Exercise 01`. From `spares-desk`, run the following command.
+Now change the rule for drafting a quote. Draw two routes from the parts desk. One produces a draft. The other asks for more information. Which route should an exact match take if the buyer lacks catalogue access?
+
+Switch to `companion/architecture-practice/spares-desk`. Open `quotation-route.yaml` at `Exercise 01`. From `spares-desk`, run the following command.
 
 ```sh
 cargo test --locked exercise01
@@ -48,7 +50,7 @@ An ambiguous enquiry reads only the catalogue. The exact enquiry reads the catal
 
 ## 4. Scoping agent memory
 
-Buyer A changed the delivery address from West Yard to East Yard. Buyer B uses North Yard. Both ask about delivery. Mark the buyer identity on the memory lookup in Figure 4.1. Predict which record each buyer should get.
+Buyer A changes the address from West Yard to East Yard. Buyer B uses North Yard. Write each buyer’s ID beside the search in Pattern 4B. Which record should each search return? Check your answers against Figure 4.1.
 
 Open `agent-turn/tests/stock_memory.rs` at `Exercise 04`. From `agent-turn`, run the following command.
 
@@ -62,7 +64,7 @@ A gets only the current East Yard record. B gets only North Yard. Explain which 
 
 ## 5. Resuming a saved workflow
 
-A supplier accepts PO-301 while the purchasing worker is stopped. Another purchase, PO-302, has no supplier receipt. On Figure 5.1, trace the replacement worker from its saved position to the supplier lookup. Which identifier must survive the restart?
+The supplier accepts PO-301 while the worker is stopped. It has no receipt for PO-302. In Figure 5.2, identify the thread ID that resumes the saved graph. In Pattern 5C, trace the purchase key to the supplier. What does each identifier let the replacement recover?
 
 Open `spares-desk/src/chapter_tests.rs` at `Exercise 05`. From `spares-desk`, run the following command.
 
@@ -76,7 +78,7 @@ The replacement confirms PO-301 and leaves PO-302 unconfirmed. The supplier stil
 
 ## 6. Verifying a computer action
 
-A worker clicks Allocate in a supplier portal. The click completes, but the worker cannot read the supplier’s allocation record. On Figure 6.1, place the point at which the worker has enough evidence to tell the buyer that the allocation succeeded.
+A worker clicks Allocate but cannot read the supplier’s allocation record. Follow the unavailable branch in Pattern 6C. Where does the evidence stop? What would the worker need to read before telling the buyer the allocation succeeded?
 
 Open `agent-turn/tests/portal.rs` at `Exercise 06`. From `agent-turn`, run the following command.
 
@@ -90,7 +92,7 @@ A visible matching receipt completes the task. A hidden receipt leaves the actio
 
 ## 7. Handling interrupted agent turns
 
-During a voice call, a buyer changes “six” to “two.” A stock lookup from the first turn finishes late. Mark the turn that owns the result on Figure 7.1. A reservation from that same turn may already have reached the warehouse. How should the two results differ?
+A caller changes “six” to “two”. A stock lookup from the first turn finishes late. A reservation request from that turn may already have reached the warehouse. Trace both branches in Pattern 7C. Which result can the handler ignore? Which operation must it still check?
 
 Open `agent-turn/tests/voice_turn.rs` at `Exercise 07`. From `agent-turn`, run the following command.
 
@@ -118,7 +120,7 @@ The price comparison completes with the expected pack totals. The second program
 
 ## 9. Waking a long-running agent
 
-The supplier sends the same reply twice. The first delivery wakes a worker that checks fresh stock and records a decision. Trace the second delivery from the wake event to the stored enquiry in Figure 9.1. Should it start another agent turn?
+The supplier sends the same reply twice. The first delivery wakes a worker and the worker records its decision. Trace the second reply to the phase check in Pattern 9B. Which branch prevents another turn?
 
 Open `spares-desk/src/chapter_tests.rs` at `Exercise 09`. From `spares-desk`, run the following command.
 
@@ -132,7 +134,7 @@ Two deliveries start one agent turn. With four units free, the desk drafts one f
 
 ## 10. Comparing a single agent and a swarm
 
-The swarm used fewer reads than the single agent on the same invoices. Figure 10.1 shows that they also started with different records. Does a team explain the saving? Write down one change that would let you test that explanation.
+In Figure 10.1, compare the first lookup in the single-agent and peer rows. The peers used fewer reads. What would you change to test whether the first lookup explains that difference?
 
 Open `agent-turn/src/bin/invoice-trial.rs` at `Exercise 10`. From `agent-turn`, run the following command.
 
@@ -146,7 +148,7 @@ Compare the single and swarm rows before and after the edit. Record reads and de
 
 ## 11. Separating design and evaluation
 
-A design agent proposes three quotation policies. Four development cases help select a policy. Five separate cases measure how well the selected policy handles new inputs. On Figure 11.1, mark the first point where those five cases may be opened.
+A design agent proposes three quotation policies. Four development cases help select one. In Pattern 11B, mark where selection ends. Draw an arrow to an independent grader. When may the grader open the five evaluation cases? Compare your drawing with Pattern 11C.
 
 Open `spares-desk/src/design.rs` at `Exercise 11`. From `spares-desk`, run the following command.
 
@@ -180,7 +182,7 @@ Open [autonomous-desk](autonomous-desk/README.md). A stock alert and a scheduled
 cargo run --locked -- admit
 ```
 
-In [fixtures/policy.json](autonomous-desk/fixtures/policy.json), change `daily_admissions` from `4` to `1` and rerun the command. The stock alert opens the case, the scheduled scan returns `duplicate`, and the changed payload returns `conflict`. A different order now hits `daily_limit`. The supplier effect count stays at zero. Restore `daily_admissions` to `4`.
+In [fixtures/policy.json](autonomous-desk/fixtures/policy.json), change `daily_admissions` from `4` to `1` and rerun the command. The stock alert opens the case, the scheduled scan returns `duplicate`, and the changed payload returns `conflict`. Check that all four entries in `other_requests` say `daily_limit`. The supplier effect count stays at zero. Restore `daily_admissions` to `4`.
 
 ## 14. Recovering a bounded purchase
 
@@ -191,7 +193,7 @@ cargo run --locked -- recover
 cargo run --locked -- recover unlisted
 ```
 
-After a lost reply, should the replacement plan again, submit again, or read the supplier record by its original reference? For the backup supplier, follow the order from its checkpoint to `after_lost_reply` and `after_restart`. Compare the model call count across those records and count the supplier orders. The unlisted supplier leaves the case in review with zero supplier effects. Which host decision prevents the second purchase?
+After a lost reply, should the replacement plan again, submit again, or read the supplier record by its original reference? For the backup supplier, follow the order from its checkpoint to `after_lost_reply` and `after_restart`. Compare the model call count across those records and count the supplier orders. The unlisted supplier leaves the case in review with zero supplier effects. Find the branch in `src/planner.rs` that calls `desk.hold(id)`. Who takes the case in Pattern 14C?
 
 ## 15. Declining a generated purchase request
 
@@ -204,15 +206,15 @@ cargo run --locked -- surface
 Now use a fresh case in the local browser interface. Build the Rust executable, then start the Python server.
 
 ```sh
-cargo build --locked
+cargo build --locked --features sdk-ui
 python3 web.py
 ```
 
-Open the buyer and operator URLs printed in the terminal. In the buyer view choose the north dock and send the form. In the operator view select “Reload current revision”, inspect the price, and choose “Deny purchase”. Check for a denied case and zero supplier effects. Stop the local server with Ctrl+C. Which action recorded the dock and which decided whether the purchase could proceed?
+This browser case starts at the original price. Open the buyer and operator URLs printed in the terminal. In the buyer view choose the north dock and send the form. In the operator view select “Reload current revision”, inspect the price, and choose “Deny purchase”. Check for a denied case and zero supplier effects. Stop the local server with Ctrl+C. Which action recorded the dock and which decided whether the purchase could proceed?
 
 ## 16. Comparing an unattended desk with a scheduled desk
 
-In [autonomous-desk](autonomous-desk/README.md), run all three strategies on the same [48-hour event sequence](autonomous-desk/fixtures/trial.json).
+In [autonomous-desk](autonomous-desk/README.md), predict who owns `order-105` at hour 48 and when it will next be checked. Run all three strategies on the same [48-hour event sequence](autonomous-desk/fixtures/trial.json).
 
 ```sh
 cargo run --locked -- trial
@@ -222,7 +224,7 @@ Each completed scheduled order contributes its wait from arrival to receipt. Wha
 
 ## 17. Grading an agent against a receipt
 
-An agent claims it reserved six units for order A. The warehouse has a receipt for six units on order B. Mark the two records that the evaluator must compare in Figure 17.1. Would counting this as a success change the apparent cost of the system?
+In Pattern 17A, write order A beside the claim and order B beside the warehouse receipt. Both show six units. Which field prevents a passing grade? In Figure 17.1, what happens to the cost per verified outcome if this case earns credit by mistake?
 
 Open `agent-turn/tests/verified_cost.rs` at `Exercise 13`. From `agent-turn`, run the following command.
 
@@ -236,7 +238,7 @@ Across four checks of the same claim, only the matching order and quantity pass.
 
 ## 18. Keeping a policy version across rollback
 
-One enquiry starts on a trial policy that asks for a pump serial number. The operator then restores the original policy, which allows a quote without it. On Figure 18.1 draw separate paths for an enquiry already in progress and a new enquiry.
+A trial policy asks for a pump serial number. The operator restores the earlier policy, which allows a quote without it. Extend Pattern 18B from the saved case version. Which policy governs an open enquiry? Which one applies to a new enquiry? Check the paths in Pattern 18C.
 
 Open `spares-desk/src/design.rs` at `Exercise 14`. From `spares-desk`, run the following command.
 
@@ -250,7 +252,7 @@ After rollback, the trial enquiry still asks for the serial number. A new enquir
 
 ## 19. Reconciling a restored service
 
-The merchant restores a backup in which PO-301 is pending. The supplier kept operating and now has its receipt. Draw the direction of the first recovery call between the two services in Figure 19.1. Which service still knows what happened after the backup?
+The restored merchant database shows PO-301 as pending. The supplier has accepted the purchase. In Pattern 19B, draw the return arrow from the supplier and label it with the receipt. What can the recovery worker now verify?
 
 Open `spares-desk/src/chapter_tests.rs` at `Exercise 15`. From `spares-desk`, run the following command.
 
@@ -264,7 +266,7 @@ The local state moves from pending to confirmed. The six-unit customer order sur
 
 ## 20. Supplier settlement in the capstone
 
-The distributor has run its first day. Six seals arrive at 700 cents each. The supplier invoices 4,100 cents. Sketch the handoff from purchasing to receiving to accounts payable. Mark who owns the payment decision and where it must pause when records disagree.
+Six seals arrive at 700 cents each. The supplier invoices 4,100 cents. Mark the mismatch branch in Pattern 20C. Who owns the payment decision? Which record must change before accounts payable can release payment?
 
 Open `spares-desk/src/cycle.rs` at `Exercise 16`. From `spares-desk`, run the following command.
 
@@ -278,11 +280,12 @@ On the incorrect invoice, stock stays at its opening value for day two, and no b
 
 ## 21. Testing a swarm’s evidence budget
 
-Open a terminal in your local `companion/agent-turn` folder. Run the comparison with four evidence reads, then change the last argument to three.
+Open a terminal in your local `companion/agent-turn` folder. Predict the allocation with four reads, three reads and a disputed fourth read.
 
 ```sh
 cargo run --locked --bin inventory-swarm -- 4
 cargo run --locked --bin inventory-swarm -- 3
+cargo run --locked --bin inventory-swarm -- 4 --disputed
 ```
 
-Predict whether either branch can claim the slot without reading the dispatch register. Compare the decisions for East and West in both runs. Find the record that accounts for the difference and the component that decided who could receive the crate. [Worked lab](agent-turn/inventory-swarm.md)
+Compare the decisions for East and West in all three runs. Why does missing evidence need a different follow-up from conflicting evidence? Find the record that accounts for the difference and the component that decided who could receive the crate. [Worked lab](agent-turn/inventory-swarm.md)

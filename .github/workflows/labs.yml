@@ -24,7 +24,16 @@ jobs:
       - if: matrix.project == 'design-handoff'
         run: cargo run --locked
       - if: matrix.project == 'spares-desk'
-        run: cargo run --locked -- cycle
+        name: Check the persistent Chapter 19 run and its three quotes
+        run: |
+          cargo run --locked -- cycle
+          cargo run --locked -- all ../restore-run
+          python3 - <<'PYTHON'
+          import sqlite3
+          with sqlite3.connect('file:../restore-run/day.sqlite?mode=ro', uri=True) as db:
+              rows = db.execute('SELECT enquiry, qty FROM quotes ORDER BY enquiry').fetchall()
+              assert rows == [('ENQ-A', 3), ('ENQ-B', 2), ('ENQ-C', 1)], rows
+          PYTHON
       - if: matrix.project == 'agent-turn'
         run: cargo run --locked --bin invoice-trial
       - name: Run Chapter 21 inventory investigations

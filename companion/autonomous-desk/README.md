@@ -90,3 +90,14 @@ npm test
 ```
 
 The first command checks all four chapters. The second includes the actual kernel wake constructor and generated-UI validator. The browser test opens separate buyer and operator pages, rejects an attempted buyer approval, revises a price, rejects the stale approval, accepts the current decision once and rejects a replay. Use Node 22 and Python 3 for that test. On a local machine with an existing Chromium installation, set `CHROMIUM_PATH` to its executable. The [CI workflow](../../.github/workflows/autonomous-desk.yml) uses a freshly installed Chromium.
+
+## Check the four chapters together
+
+Restore the original values in `fixtures/policy.json` after the exercises. From this directory, run the following commands with Python 3 and Cargo installed.
+
+```sh
+cargo fetch --locked
+python3 check_results.py
+```
+
+The script checks the JSON that readers see, including the three operating policies, the missing reply and the review due at hour 52. If a check fails, run that scenario alone and compare its output with the chapter. The separate browser test checks the two roles on the live pages.

@@ -27,6 +27,8 @@ jobs:
           for lesson in admit recover surface trial; do
             ./target/debug/autonomous-desk "$lesson"
           done
+          ./target/debug/autonomous-desk recover unlisted
+          python3 check_results.py
       - name: Run the purchasing and operator pages in Chromium
         run: |
           npm ci --ignore-scripts

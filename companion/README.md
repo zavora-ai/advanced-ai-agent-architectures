@@ -1,6 +1,6 @@
 # Advanced AI Agent Architectures — companion source
 
-James Karanja Maina. Twenty-one-chapter review edition, 6 December 2026.
+James Karanja Maina. Twenty-one-chapter review edition, 18 December 2026.
 
 The worked projects build independently. Run Cargo commands in the project named in the table. The autonomous desk also includes an operator interface that runs locally. Install Rust with rustup and a C compiler suitable for your platform. The database inspection exercises also use the SQLite command-line program. Check it with `sqlite3 --version`. The first database build downloads dependencies and compiles bundled SQLite. The default paths run locally with scripted model replies. Database contents, partner records and money are synthetic.
 
@@ -47,7 +47,7 @@ From [autonomous-desk](autonomous-desk/README.md), run the four commands in chap
 
 ## Distributor
 
-For the first lesson, open `spares-desk` and run `cargo run --locked -- race`. Two buyers ask for the same six seals. Check that exactly one reservation succeeds. To run all the scenarios, use `cargo run --locked -- all`. To keep database files for inspection, add a directory that does not already exist, for example `cargo run --locked -- cycle ../cycle-records`.
+For the first lesson, open `spares-desk` and run `cargo run --locked -- race`. Two buyers ask for the same six seals. Check that exactly one reservation succeeds. To inspect the databases after the run, use `cargo run --locked -- all ../restore-run` with a new directory. Check `../restore-run/day.sqlite` for the saved quotes. To keep database files for inspection, add a directory that does not already exist, for example `cargo run --locked -- cycle ../cycle-records`.
 
 | Command | Result |
 |---|---|

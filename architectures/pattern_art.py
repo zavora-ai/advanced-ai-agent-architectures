@@ -189,7 +189,7 @@ def render(spec,number):
         height=max([bounds(n)[3] for n in visible]+[p[1] for _,_,line in shown for p in line]
                    +[labels[i][1]+5 for i,_,_ in shown if i in labels])+7
         rules=spec.get("rule_rows", []) if letter=="C" else []
-        if rules: height+=16+13*len(rules)
+        if rules: height+=36+16*len(rules)
         stream=io.BytesIO()
         c=canvas.Canvas(stream,pagesize=(WIDTH,height))
         def color(v): return HexColor(v)
@@ -240,11 +240,12 @@ def render(spec,number):
                 x,y,label=labels[i]
                 c.setFont("Helvetica",7.1);c.setFillColor(color("#385457"));c.drawCentredString(x,height-y-2.4,label)
         if rules:
-            yy=13*len(rules)+4
-            c.setFillColor(color(INK));c.setFont("Helvetica-Bold",8.8);c.drawString(9,yy,"Shared invoice evidence");c.drawString(275,yy,"Disposition")
+            yy=16*len(rules)+7
+            c.setStrokeColor(color("#9BB6B3"));line((9,height-yy-12),(399,height-yy-12))
+            c.setFillColor(color(INK));c.setFont("Helvetica-Bold",8.8);c.drawString(9,yy,"Shared invoice evidence");c.drawString(255,yy,"Disposition")
             for facts,decision in rules:
-                yy-=13
-                c.setFont("Helvetica",8.2);c.drawString(9,yy,facts);c.drawString(275,yy,decision)
+                yy-=16
+                c.setFont("Helvetica",9.2);c.drawString(9,yy,facts);c.drawString(255,yy,decision)
         c.showPage();c.save()
         with pdfium.PdfDocument(stream.getvalue()) as doc:
             doc[0].render(scale=4).to_pil().save(OUTPUT/f"pattern-{number:02}{letter}.png",dpi=(288,288))

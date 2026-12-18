@@ -1220,7 +1220,7 @@
   "captions": [
    "A single agent chooses a read tool. Its result returns to that same agent, which can read again or make an invoice decision.",
    "A supervisor can delegate a source lookup. The specialist reads its assigned record and reports back. Compare who gets the result in this row with who gets it in the single-agent row.",
-   "The fixed workflow reads all three sources. A peer can pass the evidence to another peer until it can decide or the visit budget runs out. All four routes use the same invoice rule. On 40 held-out invoices, starting the single agent at receiving reduced its reads from 96 to 88, matching the peer route."
+   "All four designs apply the same invoice rule. A peer can ask another peer for evidence until it reaches the visit limit. On 40 held-out invoices, changing the single agent’s first lookup from order to receipt reduced its reads from 96 to 88. The peer team also used 88 reads."
   ],
   "nodes": [
    {
@@ -1230,7 +1230,7 @@
     "y": 0,
     "kind": "actor",
     "title": "Single agent",
-    "detail": "Choose a source"
+    "detail": "Read the order first"
    },
    {
     "id": "B",
@@ -1311,7 +1311,7 @@
     "y": 3,
     "kind": "actor",
     "title": "Receiving peer",
-    "detail": "Check receiving record first"
+    "detail": "Read the receipt first"
    },
    {
     "id": "K",
@@ -1870,7 +1870,7 @@
   "captions": [
    "The host reserves the one model call before asking for an alternative supplier. The model proposes a supplier and the host checks the choice and quoted price.",
    "An allowed quote becomes a saved intent. The supplier can commit before its reply reaches the desk. A replacement looks up the original work key at the supplier.",
-   "The replacement compares the receipt’s supplier, price and receiving dock with the saved intent. A match completes the step. Missing or conflicting evidence keeps it open. The recorded call count prevents another planning attempt after the allowance is spent."
+   "The host sends an unlisted supplier to the purchasing lead for review. No purchase occurs. For an approved purchase, the replacement compares supplier, price and dock with the saved terms. A missing or conflicting receipt leaves the case open."
   ],
   "nodes": [
    {
@@ -1913,7 +1913,7 @@
     "id": "supplier",
     "stage": 2,
     "x": 1,
-    "y": 1,
+    "y": 2,
     "kind": "actor",
     "title": "Supplier",
     "detail": "Commit purchase under work key"
@@ -1922,7 +1922,7 @@
     "id": "saved",
     "stage": 2,
     "x": 2,
-    "y": 1,
+    "y": 2,
     "kind": "record",
     "title": "Saved intent",
     "detail": "Work key, supplier, price, dock"
@@ -1931,7 +1931,7 @@
     "id": "lookup",
     "stage": 2,
     "x": 1,
-    "y": 2,
+    "y": 3,
     "kind": "record",
     "title": "Supplier lookup by key",
     "detail": "Receipt or missing record"
@@ -1940,7 +1940,7 @@
     "id": "restart",
     "stage": 2,
     "x": 2,
-    "y": 2,
+    "y": 3,
     "kind": "actor",
     "title": "Replacement worker",
     "detail": "Restart after a lost reply"
@@ -1949,7 +1949,7 @@
     "id": "open",
     "stage": 3,
     "x": 0,
-    "y": 3,
+    "y": 4,
     "kind": "stop",
     "title": "Purchase stays open",
     "detail": "Missing or conflicting receipt"
@@ -1958,7 +1958,7 @@
     "id": "match",
     "stage": 3,
     "x": 1,
-    "y": 3,
+    "y": 4,
     "kind": "gate",
     "title": "Worker checks terms",
     "detail": "Match receipt to saved intent"
@@ -1967,10 +1967,19 @@
     "id": "ok",
     "stage": 3,
     "x": 2,
-    "y": 3,
+    "y": 4,
     "kind": "record",
     "title": "Completed purchase",
     "detail": "Matching receipt recorded"
+   },
+   {
+    "id": "review",
+    "x": 1,
+    "y": 1,
+    "kind": "stop",
+    "stage": 3,
+    "title": "Purchasing lead reviews",
+    "detail": "No purchase sent"
    }
   ],
   "edges": [
@@ -1987,7 +1996,8 @@
    {
     "a": "gate",
     "b": "saved",
-    "route": "auto"
+    "route": "auto",
+    "label": "Approved terms"
    },
    {
     "a": "saved",
@@ -2033,6 +2043,12 @@
     "a": "saved",
     "b": "match",
     "route": "auto"
+   },
+   {
+    "a": "gate",
+    "b": "review",
+    "route": "auto",
+    "label": "Unlisted supplier"
    }
   ]
  },
@@ -2040,8 +2056,8 @@
   "name": "A generated form and a trusted approval",
   "heading": "Dynamic operator interfaces and action approval",
   "captions": [
-   "A quote exceeds the standing price limit. The generated form displays the quote and lets the operator choose a receiving dock. Submission asks the host to hold the proposed purchase.",
-   "The host validates the dock and the displayed revision, then records a held action. Its own approval control shows the supplier, price and dock and asks the operator to approve or decline.",
+   "The price exceeds the standing limit. The buyer chooses a receiving dock on the generated form. Submitting the form asks the host to hold the purchase for an operator.",
+   "The host checks the dock and quote revision. It saves the proposed purchase and shows the operator the supplier, price and dock. The operator can approve or decline those terms.",
    "Only a current approval for that held action releases the purchase. The supplier receipt proves execution. A refusal leaves the order unplaced. A stale revision or repeated decision has no new effect."
   ],
   "nodes": [
@@ -2061,7 +2077,7 @@
     "y": 0,
     "kind": "actor",
     "title": "Generated form",
-    "detail": "Read quote, choose dock"
+    "detail": "Buyer chooses a dock"
    },
    {
     "id": "submit",
@@ -2087,8 +2103,8 @@
     "x": 0,
     "y": 1,
     "kind": "actor",
-    "title": "Host approval control",
-    "detail": "Operator approves or declines"
+    "title": "Operator decision",
+    "detail": "Approve or decline in host UI"
    },
    {
     "id": "hold",
@@ -2189,8 +2205,8 @@
   "heading": "Unattended operation and stop conditions",
   "captions": [
    "A simulated clock delivers two days of shortage events. The purchasing supervisor checks each business key, remaining budget and spending authority before dispatch.",
-   "Allowed purchases earn a supplier receipt. After a lost reply, the worker looks up the original key. Only matching evidence closes that case.",
-   "The operator immediately denies the 18,000-cent quote for order-103. That case ends without a purchase. The unknown supplier on order-105 leaves a review with the purchasing lead. At hour 48 the duty manager takes that open case, with the next review due at hour 52."
+   "The worker checks the supplier receipt. If a reply is lost, the worker looks up the original key. A matching receipt closes the case.",
+   "The operator declines the 18,000-cent quote for order-103. The purchasing lead reviews the unlisted supplier for order-105. At hour 48 the duty manager takes over that open case. The next review is due at hour 52."
   ],
   "nodes": [
    {
@@ -2245,7 +2261,7 @@
     "y": 1,
     "kind": "actor",
     "title": "Purchasing lead",
-    "detail": "order-105: unknown supplier"
+    "detail": "order-105 awaits review"
    },
    {
     "id": "denied",
@@ -2307,7 +2323,8 @@
    {
     "a": "check",
     "b": "worker",
-    "route": "auto"
+    "route": "auto",
+    "label": "Approved terms"
    },
    {
     "a": "worker",
@@ -2322,7 +2339,8 @@
    {
     "a": "check",
     "b": "operator",
-    "route": "auto"
+    "route": "auto",
+    "label": "Over limit"
    },
    {
     "a": "operator",
@@ -2332,7 +2350,8 @@
    {
     "a": "check",
     "b": "lead",
-    "route": "auto"
+    "route": "auto",
+    "label": "Unlisted supplier"
    },
    {
     "a": "lead",

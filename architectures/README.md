@@ -102,7 +102,7 @@ The [autonomous purchasing overview](autonomous-agent.svg) connects the standing
 
 - [10A](artwork/patterns/pattern-10A.png) A single agent chooses a read tool. Its result returns to that same agent, which can read again or make an invoice decision.
 - [10B](artwork/patterns/pattern-10B.png) A supervisor can delegate a source lookup. The specialist reads its assigned record and reports back. Compare who gets the result in this row with who gets it in the single-agent row.
-- [10C](artwork/patterns/pattern-10C.png) The fixed workflow reads all three sources. A peer can pass the evidence to another peer until it can decide or the visit budget runs out. All four routes use the same invoice rule. On 40 held-out invoices, starting the single agent at receiving reduced its reads from 96 to 88, matching the peer route.
+- [10C](artwork/patterns/pattern-10C.png) All four designs apply the same invoice rule. A peer can ask another peer for evidence until it reaches the visit limit. On 40 held-out invoices, changing the single agent’s first lookup from order to receipt reduced its reads from 96 to 88. The peer team also used 88 reads.
 
 <a id="agent-generated-harnesses"></a>
 
@@ -146,7 +146,7 @@ Run `cargo run --locked -- recover` from the worked project directory.
 
 - [14A](artwork/patterns/pattern-14A.png) The host reserves the one model call before asking for an alternative supplier. The model proposes a supplier and the host checks the choice and quoted price.
 - [14B](artwork/patterns/pattern-14B.png) An allowed quote becomes a saved intent. The supplier can commit before its reply reaches the desk. A replacement looks up the original work key at the supplier.
-- [14C](artwork/patterns/pattern-14C.png) The replacement compares the receipt’s supplier, price and receiving dock with the saved intent. A match completes the step. Missing or conflicting evidence keeps it open. The recorded call count prevents another planning attempt after the allowance is spent.
+- [14C](artwork/patterns/pattern-14C.png) The host sends an unlisted supplier to the purchasing lead for review. No purchase occurs. For an approved purchase, the replacement compares supplier, price and dock with the saved terms. A missing or conflicting receipt leaves the case open.
 
 <a id="operator-approval"></a>
 
@@ -156,8 +156,8 @@ Run `cargo run --locked -- recover` from the worked project directory.
 
 Run `cargo run --locked -- surface` from the worked project directory.
 
-- [15A](artwork/patterns/pattern-15A.png) A quote exceeds the standing price limit. The generated form displays the quote and lets the operator choose a receiving dock. Submission asks the host to hold the proposed purchase.
-- [15B](artwork/patterns/pattern-15B.png) The host validates the dock and the displayed revision, then records a held action. Its own approval control shows the supplier, price and dock and asks the operator to approve or decline.
+- [15A](artwork/patterns/pattern-15A.png) The price exceeds the standing limit. The buyer chooses a receiving dock on the generated form. Submitting the form asks the host to hold the purchase for an operator.
+- [15B](artwork/patterns/pattern-15B.png) The host checks the dock and quote revision. It saves the proposed purchase and shows the operator the supplier, price and dock. The operator can approve or decline those terms.
 - [15C](artwork/patterns/pattern-15C.png) Only a current approval for that held action releases the purchase. The supplier receipt proves execution. A refusal leaves the order unplaced. A stale revision or repeated decision has no new effect.
 
 <a id="unattended-operation"></a>
@@ -169,8 +169,8 @@ Run `cargo run --locked -- surface` from the worked project directory.
 Run `cargo run --locked -- trial` from the worked project directory.
 
 - [16A](artwork/patterns/pattern-16A.png) A simulated clock delivers two days of shortage events. The purchasing supervisor checks each business key, remaining budget and spending authority before dispatch.
-- [16B](artwork/patterns/pattern-16B.png) Allowed purchases earn a supplier receipt. After a lost reply, the worker looks up the original key. Only matching evidence closes that case.
-- [16C](artwork/patterns/pattern-16C.png) The operator immediately denies the 18,000-cent quote for order-103. That case ends without a purchase. The unknown supplier on order-105 leaves a review with the purchasing lead. At hour 48 the duty manager takes that open case, with the next review due at hour 52.
+- [16B](artwork/patterns/pattern-16B.png) The worker checks the supplier receipt. If a reply is lost, the worker looks up the original key. A matching receipt closes the case.
+- [16C](artwork/patterns/pattern-16C.png) The operator declines the 18,000-cent quote for order-103. The purchasing lead reviews the unlisted supplier for order-105. At hour 48 the duty manager takes over that open case. The next review is due at hour 52.
 
 <a id="outcome-evaluation"></a>
 

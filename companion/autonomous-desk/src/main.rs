@@ -112,7 +112,136 @@ async fn main() -> Result<()> {
         _ => return Err("Choose admit, recover [backup|unlisted], surface, or trial".into()),
     };
     println!("{}", serde_json::to_string_pretty(&report)?);
+    // The record above is for programs. The same facts follow in words, on standard error.
+    match args[0].as_str() {
+        "admit" => admission_in_words(&report),
+        "recover" => recovery_in_words(&report),
+        "surface" => surface_in_words(&report),
+        "trial" => trial_in_words(&report),
+        _ => {}
+    }
     Ok(())
+}
+
+fn words(value: &serde_json::Value) -> String {
+    value
+        .as_str()
+        .map_or_else(|| value.to_string(), str::to_string)
+}
+
+fn admission_in_words(report: &serde_json::Value) {
+    let more: Vec<_> = report["other_requests"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(words)
+        .collect();
+    eprintln!(
+        "\nStock alert, order-101: {}",
+        words(&report["stock_alert"])
+    );
+    eprintln!(
+        "Morning scan, order-101: {}",
+        words(&report["scheduled_scan"])
+    );
+    eprintln!(
+        "order-101 with other terms: {}",
+        words(&report["changed_payload"])
+    );
+    eprintln!("Four more orders: {}", more.join(", "));
+    eprintln!(
+        "Orders sent to the supplier: {}",
+        report["supplier_effects"]
+    );
+}
+
+fn recovery_in_words(report: &serde_json::Value) {
+    let case = &report["checkpoint"];
+    eprintln!("\nCalls to the model: {}", case["model_calls"]);
+    if report["after_restart"].is_null() {
+        eprintln!("The case is now: {}", words(&case["state"]));
+    } else {
+        let cents = case["price_cents"].as_i64().unwrap_or_default();
+        eprintln!(
+            "Saved first: buy from {} for ${}.00",
+            words(&case["vendor"]),
+            cents / 100
+        );
+        for (when, key) in [
+            ("Reply lost", "after_lost_reply"),
+            ("After a restart", "after_restart"),
+        ] {
+            let now = &report[key];
+            let receipt = now["receipt"].as_str().unwrap_or("none");
+            eprintln!("{when}: {}, receipt {receipt}", words(&now["state"]));
+        }
+        eprintln!(
+            "Calls to the model by the end: {}",
+            report["after_restart"]["model_calls"]
+        );
+    }
+    eprintln!("Orders at the supplier: {}", report["supplier_effects"]);
+}
+
+fn surface_in_words(report: &serde_json::Value) {
+    let answer = |refused: &serde_json::Value| {
+        if refused == true {
+            "refused"
+        } else {
+            "accepted"
+        }
+    };
+    let case = &report["result"]["case"];
+    let cents = case["price_cents"].as_i64().unwrap_or_default();
+    eprintln!(
+        "\nApproval from before the price change: {}",
+        answer(&report["old_approval_refused"])
+    );
+    eprintln!(
+        "New approval, ${}.00, {} dock: {}",
+        cents / 100,
+        words(&case["dock"]),
+        words(&case["state"])
+    );
+    eprintln!(
+        "The same approval again: {}",
+        answer(&report["replay_refused"])
+    );
+    eprintln!(
+        "Orders at the supplier: {}",
+        report["result"]["supplier_effects"]
+    );
+}
+
+fn trial_in_words(report: &serde_json::Value) {
+    eprintln!("\n48 hours         woke up  orders placed  hours waited  model calls");
+    for name in trial::VARIANTS {
+        let row = &report[name];
+        eprintln!(
+            "{name:<15}{:>9}{:>15}{:>14}{:>13}",
+            row["activations"].to_string(),
+            row["completed"].to_string(),
+            row["arrival_to_receipt_hours"].to_string(),
+            row["model_calls"].to_string()
+        );
+    }
+    eprintln!("Handed to the next shift");
+    for name in trial::VARIANTS {
+        let left = report[name]["open_handoffs"].as_array();
+        let open: Vec<_> = left
+            .into_iter()
+            .flatten()
+            .map(|case| {
+                format!(
+                    "{} to {}, check at hour {}",
+                    words(&case["work"]),
+                    words(&case["owner"]),
+                    case["next_check_hour"]
+                )
+            })
+            .collect();
+        eprintln!("  {name}: {}", open.join("; "));
+    }
 }
 
 #[cfg(test)]

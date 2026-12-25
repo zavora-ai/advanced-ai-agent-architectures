@@ -8,7 +8,7 @@ cargo run --locked
 
 The first build downloads Rust packages. The application uses fixture replies and requires no model key, accounts, device access or customer records.
 
-A field-service desk sends a report to its standard queue only when a model calls the visit routine and independent telemetry is clear. Every other case needs a person. The design artifact, `service-agent.yaml`, declares a model-backed node and the routing rule. The host in `src/main.rs` binds a scripted model, constructs the named agent with ADK-Rust 3.0.0, then grades its compiled graph. The cases live outside the design file. Codex authored both artifacts for this demonstration.
+A field-service desk sends a report to its standard queue only when a model calls the visit routine and independent telemetry is clear. Every other case needs a person. The design artifact, `service-agent.yaml`, declares a model-backed node and the routing rule. The host in `src/main.rs` binds a scripted model, constructs the named agent with ADK-Rust 3.1.0, then grades its compiled graph. The cases live outside the design file. Codex authored both artifacts for this demonstration.
 
 | Version | Observed outcome |
 | --- | --- |

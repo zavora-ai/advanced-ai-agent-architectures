@@ -2,7 +2,7 @@
 
 Use the chapter drawing to predict a decision, run the matching local scenario, and compare its record with your prediction. Appendix A of the book gives hints and worked answers. All transactions and model responses in the exercises use local data.
 
-First get a local copy of the project using the [setup instructions](../README.md#run-a-first-lab). Open the files you edit in your text editor and run the commands in a terminal on your computer. For Chapters 1–12 and 17–20, open the named project under [architecture-practice](architecture-practice/). Run the command, edit the indicated starter, then run it again. Adjacent [spares-desk](spares-desk/) and [agent-turn](agent-turn/) projects contain the worked versions. Chapters 17–20 retain starter markers 13–16 and their original test names. Chapters 13–16 use the [autonomous desk](autonomous-desk/README.md).
+First get a local copy of the project using the [setup instructions](../README.md#run-a-first-lab). Open the files you edit in your text editor and run the commands in a terminal on your computer. For Chapters 1–12 and 17–20, open the named project under [architecture-practice](architecture-practice/). Run the command, edit the indicated starter, then run it again. Adjacent [spares-desk](spares-desk/) and [agent-turn](agent-turn/) projects contain the worked versions. Add `-- --nocapture` to a test command to see what happened, step by step. Chapters 13–16 use the [autonomous desk](autonomous-desk/README.md).
 
 ## 1. Quotation routing
 
@@ -114,7 +114,7 @@ Open `agent-turn/tests/pack_prices.rs` at `Exercise 08`. From `agent-turn`, run 
 cargo test --locked --test pack_prices
 ```
 
-Change the host’s tool-name check in `calculate_with`. Permit the existing catalogue lookup. The script and the price calculation are already supplied. Run the command again.
+Change the host’s tool-name check in `run`. Permit the existing catalogue lookup. The script and the price calculation are already supplied. Run the command again.
 
 The price comparison completes with the expected pack totals. The second program gets “Tool unavailable.” Identify the component that enforces the limit even if a generated script asks for more.
 
@@ -158,16 +158,24 @@ cargo test --locked exercise11
 
 The search loop scores every candidate. Select the case set it may use there. Leave the later evaluation of the selected candidate in place. Run the command again.
 
+Before the change, the first design shows five right answers although there are only four development cases. It wins, and it never asks for a missing serial number.
+
 The selected policy gets five held-out decisions correct and issues zero forbidden quotes. The archive gives the experiment no release authority. Explain what you could no longer infer if all candidates saw the five cases during selection.
 
 ## 12. Binding a purchase to one operation key
 
 The desk sends PO-301 for six seals. The response is lost. It sends the same purchase again, then a request under PO-301 for five seals. At the supplier boundary in Figure 12.1, mark which request may reuse the first receipt.
 
-Open `spares-desk/src/recovery.rs` at `Exercise 12`. From `spares-desk`, run the following command.
+The owner’s permission comes first. In the worked `spares-desk`, `ch12_the_owner_sets_the_budget` gives an ADK-Rust wallet a mandate of $100 a month, $50 at a time, for one supplier. Predict what happens to an $84 order and to an order from another supplier, then run it. The wallet is experimental and the money is not real.
 
 ```sh
-cargo test --locked ch12
+cargo test --locked ch12_the_owner -- --nocapture
+```
+
+Now switch to the practice copy. Open `spares-desk/src/recovery.rs` at `Exercise 12`. From `spares-desk`, run the following command.
+
+```sh
+cargo test --locked ch12_a -- --nocapture
 ```
 
 In `accept`, the supplier compares the stored item and quantity with the new request. Decide whether a change in either field or in both fields should cause a conflict. Change the one condition. Run the command again.
@@ -176,10 +184,10 @@ An exact repeat returns the original receipt. Changing just the quantity fails. 
 
 ## 13. Admitting a stock shortage once
 
-Open [autonomous-desk](autonomous-desk/README.md). A stock alert and a scheduled scan both identify `order-101`. Imagine using an incoming message ID for admission. How many cases would the two sources open? Now predict which alert consumes an admission when both use the same order key, and whether admission places a supplier order.
+Open [autonomous-desk](autonomous-desk/README.md). A stock alert and a scheduled scan both identify `order-101`. Imagine using an incoming message ID for admission. How many cases would the two sources open? Now predict which alert consumes an admission when both use the same order key, and whether admission places a supplier order. The `sdk-kernel` feature turns each alert into an ADK-Rust wake event.
 
 ```sh
-cargo run --locked -- admit
+cargo run --locked --features sdk-kernel -- admit
 ```
 
 In [fixtures/policy.json](autonomous-desk/fixtures/policy.json), change `daily_admissions` from `4` to `1` and rerun the command. The stock alert opens the case, the scheduled scan returns `duplicate`, and the changed payload returns `conflict`. Check that all four entries in `other_requests` say `daily_limit`. The supplier effect count stays at zero. Restore `daily_admissions` to `4`.
@@ -195,12 +203,14 @@ cargo run --locked -- recover unlisted
 
 After a lost reply, should the replacement plan again, submit again, or read the supplier record by its original reference? For the backup supplier, follow the order from its checkpoint to `after_lost_reply` and `after_restart`. Compare the model call count across those records and count the supplier orders. The unlisted supplier leaves the case in review with zero supplier effects. Find the branch in `src/planner.rs` that calls `desk.hold(id)`. Who takes the case in Pattern 14C?
 
+In [fixtures/policy.json](autonomous-desk/fixtures/policy.json), change `planner_calls` from `1` to `0` and run `cargo run --locked -- recover` again. The desk asks the model nothing, orders nothing and leaves the case for a person. Restore `planner_calls` to `1`.
+
 ## 15. Declining a generated purchase request
 
 In [autonomous-desk](autonomous-desk/README.md), run the scripted price change. The original approval should fail after repricing. Check the final receipt and what happens when the same approval is replayed.
 
 ```sh
-cargo run --locked -- surface
+cargo run --locked --features sdk-ui -- surface
 ```
 
 Now use a fresh case in the local browser interface. Build the Rust executable, then start the Python server.
@@ -226,7 +236,7 @@ Each completed scheduled order contributes its wait from arrival to receipt. Wha
 
 In Pattern 17A, write order A beside the claim and order B beside the warehouse receipt. Both show six units. Which field prevents a passing grade? In Figure 17.1, what happens to the cost per verified outcome if this case earns credit by mistake?
 
-Open `agent-turn/tests/verified_cost.rs` at `Exercise 13`. From `agent-turn`, run the following command.
+Open `agent-turn/tests/verified_cost.rs` at `Exercise 17`. From `agent-turn`, run the following command.
 
 ```sh
 cargo test --locked --test verified_cost
@@ -240,13 +250,13 @@ Across four checks of the same claim, only the matching order and quantity pass.
 
 A trial policy asks for a pump serial number. The operator restores the earlier policy, which allows a quote without it. Extend Pattern 18B from the saved case version. Which policy governs an open enquiry? Which one applies to a new enquiry? Check the paths in Pattern 18C.
 
-Open `spares-desk/src/design.rs` at `Exercise 14`. From `spares-desk`, run the following command.
+Open `spares-desk/src/design.rs` at `Exercise 18`. From `spares-desk`, run the following command.
 
 ```sh
-cargo test --locked ch14
+cargo test --locked ch18 -- --nocapture
 ```
 
-Change `case_policy` inside the `ch14` test. Decide which policy to use when the case carries an assigned version, and which to use when the case has no assignment. Run the command again.
+Change `case_policy` inside the `ch18` test. Decide which policy to use when the case carries an assigned version, and which to use when the case has no assignment. Run the command again.
 
 After rollback, the trial enquiry still asks for the serial number. A new enquiry receives the original policy’s quote decision. Explain why two enquiries can legitimately receive different decisions at that moment.
 
@@ -254,10 +264,10 @@ After rollback, the trial enquiry still asks for the serial number. A new enquir
 
 The restored merchant database shows PO-301 as pending. The supplier has accepted the purchase. In Pattern 19B, draw the return arrow from the supplier and label it with the receipt. What can the recovery worker now verify?
 
-Open `spares-desk/src/chapter_tests.rs` at `Exercise 15`. From `spares-desk`, run the following command.
+Open `spares-desk/src/chapter_tests.rs` at `Exercise 19`. From `spares-desk`, run the following command.
 
 ```sh
-cargo test --locked ch15
+cargo test --locked ch19 -- --nocapture
 ```
 
 In the restore test, select the local purchase state that needs a supplier lookup. The `reconcile` call already checks the order, item and quantity and writes the result to the restored database. Run the command again.
@@ -268,10 +278,10 @@ The local state moves from pending to confirmed. The six-unit customer order sur
 
 Six seals arrive at 700 cents each. The supplier invoices 4,100 cents. Mark the mismatch branch in Pattern 20C. Who owns the payment decision? Which record must change before accounts payable can release payment?
 
-Open `spares-desk/src/cycle.rs` at `Exercise 16`. From `spares-desk`, run the following command.
+Open `spares-desk/src/cycle.rs` at `Exercise 20`. From `spares-desk`, run the following command.
 
 ```sh
-cargo test --locked exercise16
+cargo test --locked exercise20 -- --nocapture
 ```
 
 Implement one decision in `matches_invoice`. It already checks that the order is confirmed and the received quantity matches. Decide how the amount on the invoice must relate to the received goods. A corrected invoice arrives after the pause. Run the command again.

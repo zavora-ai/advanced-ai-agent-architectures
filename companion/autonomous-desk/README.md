@@ -13,7 +13,7 @@ cd companion/autonomous-desk
 cargo run --locked -- admit
 ```
 
-Cargo downloads Rust 1.95.0 and the dependencies on the first build. In the output, look for `stock_alert` set to `admitted`, `scheduled_scan` set to `duplicate` and `supplier_effects` set to 0. The desk opened one case for the shortage and placed no order. Keep this terminal in `autonomous-desk` for the commands below. Each scenario starts with fresh local data and recorded model replies.
+Cargo downloads Rust 1.95.0 and the dependencies on the first build. In the output, look for `stock_alert` set to `admitted`, `scheduled_scan` set to `duplicate` and `supplier_effects` set to 0. The desk opened one case for the shortage and placed no order. Keep this terminal in `autonomous-desk` for the commands below. Each scenario starts with fresh local data and recorded model replies. After the JSON record, the program prints the same facts in plain words on standard error.
 
 | Chapter | Run | Find the implementation |
 |---|---|---|
@@ -38,7 +38,7 @@ The primary supplier cannot fill the order. The worker reserves one model call b
 
 Run `cargo run --locked -- recover`. Read `checkpoint` first. The selected supplier is `backup`, with a quote of 11,000 cents. Read `after_lost_reply`. The supplier has written its order, and the desk still shows `dispatching`. The lab closes both connections, reopens the files, and looks up the stored order key and terms. `after_restart` contains `supplier/order-102`. The supplier has one effect.
 
-**Exercise.** Run `cargo run --locked -- recover unlisted`. The model proposes an ineligible supplier. Check for one model call, state `review` and zero supplier effects. Explain who prevented the purchase.
+**Exercise.** Run `cargo run --locked -- recover unlisted`. The model proposes an ineligible supplier. Check for one model call, state `review` and zero supplier effects. Explain who prevented the purchase. Then set `planner_calls` in `fixtures/policy.json` to 0 and run `recover` again. The case goes to review without a model call. Restore the value to 1.
 
 ## Chapter 15. Submit values and decide on the displayed terms
 

@@ -172,10 +172,10 @@ impl ComputerUseRuntime for Portal {
 
 #[tokio::test]
 async fn a_click_and_a_verified_allocation_have_different_evidence() -> anyhow::Result<()> {
-    for (expired, visible, expected_count, expected_status) in [
-        (false, true, 1, "completed"),
-        (true, true, 0, "verification_failed"),
-        (false, false, 1, "committed_unverified"),
+    for (story, expired, visible, expected_count, expected_status) in [
+        ("Everything works", false, true, 1, "completed"),
+        ("The form expires before the click", true, true, 0, "verification_failed"),
+        ("The supplier's record can't be read", false, false, 1, "committed_unverified"),
     ] {
         let portal = Arc::new(Portal {
             expires_before_click: expired,
@@ -188,6 +188,12 @@ async fn a_click_and_a_verified_allocation_have_different_evidence() -> anyhow::
         let mut state = State::new();
         state.insert("proposed_action".into(), json!({"order":ORDER,"item":"SEAL-6","quantity":6}));
         let result = graph.invoke(state, ExecutionConfig::new("allocation")).await?;
+        println!(
+            "{story}\n  forms sent: {}, status: {}, verified: {}",
+            portal.supplier.submissions.load(Ordering::SeqCst),
+            result["result"]["status"].as_str().unwrap_or("missing"),
+            result["verified"]
+        );
         assert_eq!(portal.supplier.submissions.load(Ordering::SeqCst), expected_count);
         assert_eq!(result["result"]["status"], expected_status);
         assert_eq!(result["verified"], expected_status == "completed");

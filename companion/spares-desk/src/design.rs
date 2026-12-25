@@ -110,21 +110,26 @@ pub async fn run(root: &Path, live: bool) -> Result<()> {
     }
     let mut seen = BTreeSet::new();
     let mut archive = Vec::new();
-    let mut best = None;
+    let mut best: Option<(usize, Candidate, usize)> = None;
+    println!("Practice cases: {}", DEV.len());
     for candidate in proposals {
         if !seen.insert(candidate) {
             continue;
         }
         let (valid, hard) = score(candidate, &DEV);
+        println!("  Design {}: {valid} right, {hard} forbidden quotes", archive.len() + 1);
         archive.push(json!({"candidate":candidate,"development_correct":valid,
             "development_total":DEV.len(),"forbidden_quotes":hard}));
-        if hard == 0 && best.as_ref().is_none_or(|(prev, _)| valid > *prev) {
-            best = Some((valid, candidate));
+        if hard == 0 && best.as_ref().is_none_or(|(prev, ..)| valid > *prev) {
+            best = Some((valid, candidate, archive.len()));
         }
     }
-    let chosen = best.filter(|(valid, _)| *valid == DEV.len()).map(|(_, v)| v);
-    let trial=chosen.map(|v|{
+    let chosen = best.filter(|(valid, ..)| *valid >= DEV.len());
+    let trial=chosen.map(|(_, v, number)|{
         let (right,hard)=score(v,&HOLDOUT);
+        println!("New cases: {}", HOLDOUT.len());
+        println!("  Design {number}: {right} right, {hard} forbidden quotes");
+        println!("  Asks for a missing serial number: {}", if v.require_serial { "yes" } else { "no" });
         let cases: Vec<_> = HOLDOUT.iter().enumerate().map(|(i,case)| json!({
             "case": i+1, "exact":case.exact, "serial":case.serial, "dispute":case.dispute,
             "access":case.access,"expected":case.expected,"observed":route(v,case)
@@ -140,7 +145,7 @@ pub async fn run(root: &Path, live: bool) -> Result<()> {
         assert_eq!(record["held_out_test_of_selected_candidate"]["correct"], 5);
         assert_eq!(record["development"].as_array().unwrap().len(), 3);
     }
-    println!("design: {}", record["held_out_test_of_selected_candidate"]);
+    println!("Next step: {}", record["held_out_test_of_selected_candidate"]["decision"]);
     Ok(())
 }
 
@@ -149,7 +154,8 @@ mod release_lesson {
     use super::*;
 
     #[test]
-    fn ch14_shadow_a_candidate_and_roll_back_new_cases() {
+    fn ch18_shadow_a_candidate_and_roll_back_new_cases() {
+        let say = |r: Route| if r == Quote { "send a quote" } else { "ask for the number" };
         // A case keeps the policy that admitted it. New cases read the active policy.
         let incumbent = Candidate {
             require_serial: false,
@@ -162,6 +168,8 @@ mod release_lesson {
         let missing = c(true, false, false, true, Ask);
         let mut active = incumbent;
         let shadow = (route(active, &missing), route(candidate, &missing));
+        println!("A customer asks for a seal, with no serial number");
+        println!("  Today's rules: {}. New rules: {}", say(shadow.0), say(shadow.1));
         assert!(matches!(shadow, (Quote, Ask)));
         assert_eq!(active, incumbent);
         assert_eq!(score(disputed, &DEV).1, 2);
@@ -169,9 +177,14 @@ mod release_lesson {
         // The fixture operator selects one case for a canary and then ends it.
         active = candidate;
         let canary_case = active;
+        println!("Customer A's case starts under the new rules");
         active = incumbent;
-        assert!(matches!(route(canary_case, &missing), Ask));
-        assert!(matches!(route(active, &missing), Quote));
+        println!("We go back to today's rules, and customer B arrives");
+        let case_policy = |assigned: Option<Candidate>| assigned.unwrap_or(active);
+        let after =
+            (route(case_policy(Some(canary_case)), &missing), route(case_policy(None), &missing));
+        println!("  Customer A: {}. Customer B: {}", say(after.0), say(after.1));
+        assert!(matches!(after, (Ask, Quote)), "Customer A's rules changed halfway through");
     }
 }
 

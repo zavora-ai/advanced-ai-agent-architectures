@@ -21,37 +21,19 @@ use std::{
     },
 };
 
-const QUESTION: &str = "My side gate is 51 cm wide. How wide is the Fieldway E2 with both child seats and the passenger rail fitted?";
-const TOOL: &str = "equipped_width";
+const QUESTION: &str = "Is the PS-40-A seal in stock?";
+const TOOL: &str = "stock";
 
 #[derive(Serialize, Deserialize, JsonSchema)]
 struct Lookup {
-    /// Catalog model, for example Fieldway E2.
-    model: String,
+    /// Exact part number, for example PS-40-A.
+    part: String,
 }
 
-#[derive(Deserialize)]
-struct BuildSheet {
-    model: String,
-    revision: String,
-    components: Vec<Component>,
-}
-
-#[derive(Deserialize)]
-struct Component {
-    name: String,
-    width_mm: i64,
-}
-
-fn fitted_width(args: Value) -> Result<Value> {
+fn read_stock(args: Value) -> Result<Value> {
     let lookup: Lookup = serde_json::from_value(args)?;
-    let sheet: BuildSheet = serde_json::from_str(include_str!("../fixtures/longtail.json"))?;
-    ensure!(lookup.model == sheet.model, "No build sheet for {}", lookup.model);
-    let widest =
-        sheet.components.iter().max_by_key(|part| part.width_mm).context("Empty build sheet")?;
-    Ok(
-        json!({"model": sheet.model, "revision": sheet.revision, "part": widest.name, "width_mm": widest.width_mm}),
-    )
+    ensure!(lookup.part == "PS-40-A", "Unknown part {}", lookup.part);
+    Ok(json!({"part": lookup.part, "available": 6}))
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -60,14 +42,14 @@ async fn main() -> Result<()> {
     let (model, script): (Arc<dyn Llm>, Option<Arc<ScriptedLlm>>) = match mode.as_str() {
         "trace" | "deny" | "followup" => {
             let last = if mode == "deny" {
-                "I could not read the build sheet."
+                "I can't check stock for this account."
             } else {
-                "Could you measure the other entrance at its narrowest point?"
+                "Yes. Six are available right now."
             };
             let fixture = Arc::new(ScriptedLlm::new(
                 "fixture",
                 [
-                    ScriptedResponse::function_call(TOOL, json!({"model":"Fieldway E2"})),
+                    ScriptedResponse::function_call(TOOL, json!({"part":"PS-40-A"})),
                     ScriptedResponse::text(last),
                 ],
             ));
@@ -83,41 +65,38 @@ async fn main() -> Result<()> {
     };
     let executions = Arc::new(AtomicUsize::new(0));
     let counted = executions.clone();
-    let lookup = FunctionTool::new(
-        TOOL,
-        "Return the widest part of the equipped school-run bike in millimetres",
-        move |_, args| {
+    let lookup =
+        FunctionTool::new(TOOL, "Read how many of one exact part are available", move |_, args| {
             counted.fetch_add(1, Ordering::Relaxed);
-            async move { fitted_width(args).map_err(|e| adk_core::AdkError::tool(e.to_string())) }
-        },
-    )
-    .with_parameters_schema::<Lookup>()
-    .with_read_only(true);
-    let adviser = LlmAgentBuilder::new("mechanic")
+            async move { read_stock(args).map_err(|e| adk_core::AdkError::tool(e.to_string())) }
+        })
+        .with_parameters_schema::<Lookup>()
+        .with_read_only(true);
+    let desk = LlmAgentBuilder::new("desk")
         .model(model).tool(Arc::new(lookup))
-        .instruction("Use equipped_width to answer a width question. Compare the tape reading with the tool result. If the lookup fails, tell the parent.").build()?;
+        .instruction("Use the stock tool to answer a question about availability. If the lookup fails, tell the customer.").build()?;
     let sessions = Arc::new(InMemorySessionService::new());
     sessions
         .create(CreateRequest {
-            app_name: "spokes".into(),
-            user_id: "parent".into(),
-            session_id: Some("gate".into()),
+            app_name: "spares".into(),
+            user_id: "customer".into(),
+            session_id: Some("stock".into()),
             state: Default::default(),
         })
         .await?;
     let mut builder = Runner::builder()
-        .app_name("spokes")
-        .agent(Arc::new(adviser))
+        .app_name("spares")
+        .agent(Arc::new(desk))
         .session_service(sessions.clone());
     if mode == "deny" {
         builder = builder.tool_policy(Arc::new(DeclarativePolicy::builder().build()));
     }
     let runner = builder.build()?;
-    println!("Parent: {QUESTION}");
+    println!("Customer: {QUESTION}");
     let mut stream = runner
         .run(
-            UserId::new("parent")?,
-            SessionId::new("gate")?,
+            UserId::new("customer")?,
+            SessionId::new("stock")?,
             Content::new("user").with_text(QUESTION),
         )
         .await?;
@@ -159,20 +138,20 @@ async fn main() -> Result<()> {
             });
         ensure!(received == Some(&reply), "The second model request lost the tool response");
         if mode != "deny" {
-            ensure!(reply["width_mm"].is_i64(), "Expected a measurement from the build sheet");
+            ensure!(reply["available"].is_i64(), "Expected a stock count");
         } else {
             ensure!(reply["error"].is_string(), "Expected the policy decision");
         }
         ensure!(ran == usize::from(mode != "deny"), "Unexpected tool execution count");
         println!("Model calls: 2 (the second received the tool result)");
         if mode == "followup" {
-            let question = "Why did you choose the passenger rail?";
-            script.push(ScriptedResponse::text("It is the widest fitted part on the build sheet."));
-            println!("Parent: {question}");
+            let question = "Where did you get that number?";
+            script.push(ScriptedResponse::text("From the stock lookup, just before I answered."));
+            println!("Customer: {question}");
             let mut next = runner
                 .run(
-                    UserId::new("parent")?,
-                    SessionId::new("gate")?,
+                    UserId::new("customer")?,
+                    SessionId::new("stock")?,
                     Content::new("user").with_text(question),
                 )
                 .await?;
@@ -203,9 +182,9 @@ async fn main() -> Result<()> {
     }
     let saved = sessions
         .get(GetRequest {
-            app_name: "spokes".into(),
-            user_id: "parent".into(),
-            session_id: "gate".into(),
+            app_name: "spares".into(),
+            user_id: "customer".into(),
+            session_id: "stock".into(),
             num_recent_events: None,
             after: None,
         })

@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "adk-agent"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19fbe3fc17cbeadc3b244220d626d8a4b96c69e17275af17afcbd0dba65b8657"
+checksum = "8926400b6e2ae0436aaae58e4707fd61e62cb9a6f24e175b719431d57fcb21b0"
 dependencies = [
  "adk-core",
  "adk-telemetry",
@@ -26,9 +26,9 @@ dependencies = [
 
 [[package]]
 name = "adk-auth"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8e73d63b2c503c2837ef3c8ceb402a23da7b333c28b76cb58c63bb7c9d2a97c1"
+checksum = "d877a52efe1d86aeb0b041de573230c5b7042efc189e23c94637aa6b44774a7a"
 dependencies = [
  "adk-core",
  "async-trait",
@@ -46,9 +46,9 @@ dependencies = [
 
 [[package]]
 name = "adk-code"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7007ac572d60ce7f394e07d5b420c6858d1a4b63af495cff24f2081a0a20b3f7"
+checksum = "f229ffceffb6aa028de6945d6bf2190810045fe7eeb9d3bc7e52b49b45ee4143"
 dependencies = [
  "adk-core",
  "adk-sandbox",
@@ -68,9 +68,9 @@ dependencies = [
 
 [[package]]
 name = "adk-codeact-monty"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1412c038275bbbdbc3dfd1d91f8acf78a396fa36f4e370f491a3155352917486"
+checksum = "9069e7fa41bf710220770001aec35ef0ff610218b55f851a26b48e42146802b4"
 dependencies = [
  "adk-agent",
  "adk-code",
@@ -80,9 +80,9 @@ dependencies = [
 
 [[package]]
 name = "adk-computer-use"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd9c8d823e680feba01f996eb1246a76b9e6069d2b5e8abed44cf8ad1c2492d5"
+checksum = "0c7c071d7b45e94af416e1dcb30b09aecbea1b9d1c1720adb675a55ac1ec0e6c"
 dependencies = [
  "adk-auth",
  "adk-core",
@@ -103,9 +103,9 @@ dependencies = [
 
 [[package]]
 name = "adk-core"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a0e6f02fa2402231c31edbd492fa72b124948d2e1030751cf19f2ce79ada932"
+checksum = "11e27cb1fcac5c51ce3bc3d12d758bced394187bdcfbcf41ff4af8f495de90ea"
 dependencies = [
  "async-trait",
  "chrono",
@@ -123,9 +123,9 @@ dependencies = [
 
 [[package]]
 name = "adk-eval"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87fda7637b4f29afe5d4f19636e024249aac66609269b4a4235f9c41eab53320"
+checksum = "1982e0c28d5366b22cd20625b9ad32d6430c1222078a1bf3ca8ac63aa12cc7ae"
 dependencies = [
  "adk-core",
  "adk-model",
@@ -146,9 +146,9 @@ dependencies = [
 
 [[package]]
 name = "adk-graph"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9cc99ae8eb7ab16b436e442727a5924cc241c1f9d86e7c8208434c9f621135c"
+checksum = "d6c63b285f3cc1f6811bd5d91c1cb1428f07090cb88eb39c710fd19027624569"
 dependencies = [
  "adk-core",
  "async-stream",
@@ -167,9 +167,9 @@ dependencies = [
 
 [[package]]
 name = "adk-memory"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a48e0efe30d3eaa848938da239be06f7e40d2c299b7f5882864f12adb57a0a3"
+checksum = "772259c8deb02992d2754cfd37dfaf165084808410d6699b9e32022c6d933d25"
 dependencies = [
  "adk-core",
  "async-trait",
@@ -183,9 +183,9 @@ dependencies = [
 
 [[package]]
 name = "adk-model"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5465436843690159c42dbd357d3decb3f4aab24d629e8bde1680d17c5a195946"
+checksum = "261276563537bdeba920141b06a67f0d149bc619b2b9d7c3b94813ed49235e84"
 dependencies = [
  "adk-core",
  "adk-telemetry",
@@ -207,9 +207,9 @@ dependencies = [
 
 [[package]]
 name = "adk-plugin"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a1cdb53763e1b70397e1d936d04e681df0d10045ffb32e9d181ab06ac40233bb"
+checksum = "a0b19f85177e645a83666ea151f1a6e2ae4114e504f9d8b8d48e0563780bd70c"
 dependencies = [
  "adk-core",
  "serde_json",
@@ -219,9 +219,9 @@ dependencies = [
 
 [[package]]
 name = "adk-realtime"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e508ecda31583615140f677cde230a801afbfa0c8b7aafad0245756aa11e91cb"
+checksum = "dc160be381dffe2e4b1e2ce08ed83ba7c9a2f12eb7433b5d773f35f18d69163d"
 dependencies = [
  "adk-core",
  "async-stream",
@@ -243,9 +243,9 @@ dependencies = [
 
 [[package]]
 name = "adk-runner"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b568e961dabf8e837f2d21febd22f3291085c4b7f867f9436408f6f3bbb8986"
+checksum = "83c3588cebf49b648a2130518252a5a5c8bab70763570ffd9cfed5fbd1b0e6ef"
 dependencies = [
  "adk-core",
  "adk-session",
@@ -264,9 +264,9 @@ dependencies = [
 
 [[package]]
 name = "adk-rust-macros"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "98119d9c3aa02110c411ea9297b9329859f23c9b793f3816ae03740f5443057f"
+checksum = "82c1ab5193b87cbf18ef300359d593d4df51b57cd0bb41b93ce2b510ce72dcc6"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -275,9 +275,9 @@ dependencies = [
 
 [[package]]
 name = "adk-sandbox"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c626c85958b901b47b3e7cc35a46dd4b88db036b7b2aca7e348f0141a56627b"
+checksum = "427c57c00cfc6a6d03345852b2a7bce14976ee7058498c11951fb8abab4bf154"
 dependencies = [
  "adk-core",
  "async-trait",
@@ -294,9 +294,9 @@ dependencies = [
 
 [[package]]
 name = "adk-session"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b09d103f1f59056ad36d03fcaefcdaa402d7fa54f529de86ef74e1d692263c6"
+checksum = "8082545711ce3076b2a3f1ada15de3d67d317272114a67e207077dcdbf88831e"
 dependencies = [
  "adk-core",
  "async-trait",
@@ -309,9 +309,9 @@ dependencies = [
 
 [[package]]
 name = "adk-telemetry"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc1f38228791a710cc2d39c0bdd1688512cc194a9042d468006d4902a69a242f"
+checksum = "6aaa9af091ae29fb5d9abfa4c6576c2c14ad7c24305f0efadec2c9087bd88d8a"
 dependencies = [
  "thiserror",
  "tracing",
@@ -320,9 +320,9 @@ dependencies = [
 
 [[package]]
 name = "adk-tool"
-version = "3.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b0def1d8290d82ce9a2c6ec6f7f752bafa07de8dfb2869504f2a771012ea1d7"
+checksum = "1257ae644c64ce1ae2d20e8ef081fa5aa8a072d8493b1da4501c8359b81bcc05"
 dependencies = [
  "adk-core",
  "adk-rust-macros",
@@ -557,7 +557,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
-name = "bike-designer"
+name = "agent-turn"
 version = "0.1.0"
 dependencies = [
  "adk-agent",
@@ -3248,9 +3248,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",

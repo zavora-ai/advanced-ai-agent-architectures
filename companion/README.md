@@ -10,7 +10,7 @@ If you are reading this page on GitHub, follow [Run a first lab](../README.md#ru
 
 The [architecture exercises](<Architecture exercises.md>) cover all twenty-one chapters. For Chapters 1–12 and 17–20, edit the marked copy under `architecture-practice` and compare it with the worked project. Chapter 10 prints a before-and-after comparison. For Chapters 13–16, use the [autonomous desk](autonomous-desk/README.md) to follow a stock shortage across two shifts.
 
-The last four starter files keep their original identifiers. Manuscript Chapter 17 uses `Exercise 13`, Chapter 18 uses `Exercise 14`, Chapter 19 uses `Exercise 15`, and Chapter 20 uses `Exercise 16`. Use the commands below exactly as printed.
+Each starter is marked with the number of its chapter, for example `Exercise 17`. Add `-- --nocapture` to a `cargo test` command to see what happened, step by step.
 
 ## Worked chapter examples
 
@@ -30,14 +30,14 @@ Enter the named project before running its command. The source tree includes the
 | 9. Worker recovery | spares-desk | `cargo test --locked ch09` | Deliver the same event twice. Four free units produce one quote. Three free units produce one stock review and zero quotes. |
 | 10. Coordination | agent-turn | `cargo run --locked --bin invoice-trial` | Compare four routes on 40 held-out invoices. With the peer budget set to two, 16 need review. |
 | 11. Design search | spares-desk | `cargo run --locked -- design` | Review the selected policy’s held-out decisions and forbidden-quote count. |
-| 12. Purchase authority | spares-desk | `cargo test --locked ch12` | A repeated purchase returns the same receipt. A changed quantity conflicts. |
+| 12. Purchase authority | spares-desk | `cargo test --locked ch12` | A wallet holds an order over the owner’s limit. A repeated purchase returns the same receipt. A changed quantity conflicts. |
 | 13. Admit a stock alert | autonomous-desk | `cargo run --locked -- admit` | Follow duplicate alerts to the same shortage case. |
 | 14. Resume a bounded purchase | autonomous-desk | `cargo run --locked -- recover` | Check the remaining allowance and the supplier's receipt after restart. |
 | 15. Review a price exception | autonomous-desk | `cargo run --locked -- surface` | Inspect which order, revision and terms the operator can approve. |
 | 16. Compare two shifts | autonomous-desk | `cargo run --locked -- trial` | Compare scheduled rules, event-driven rules and an event-driven planner on the same eight deliveries. |
 | 17. Evaluation | agent-turn | `cargo test --locked --test verified_cost` | A receipt for another order cannot count toward the verified total. |
-| 18. Release control | spares-desk | `cargo test --locked ch14` | Shadow comparison leaves the incumbent active. A canary case keeps its assigned version. |
-| 19. Disaster recovery | spares-desk | `cargo test --locked ch15` | Restore a pre-acceptance backup and reconcile the purchase against the newer supplier record. |
+| 18. Release control | spares-desk | `cargo test --locked ch18` | Shadow comparison leaves the incumbent active. A canary case keeps its assigned version. |
+| 19. Disaster recovery | spares-desk | `cargo test --locked ch19` | Restore a pre-acceptance backup and reconcile the purchase against the newer supplier record. |
 | 20. Business close | spares-desk | `cargo run --locked -- cycle` | Compare both closes and account for the payment, outstanding delivery and stock movement. |
 | 21. Peer coordination and bounded agent swarms | agent-turn | `cargo run --locked --bin inventory-swarm -- 4` | Follow the shared carrier check to the dispatch owner’s allocation. |
 

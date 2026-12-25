@@ -91,9 +91,19 @@ pub(super) async fn with_invoice(root: &Path, vendor_total: i64) -> Result<()> {
     let stock: (i64, i64) =
         db.query_row("SELECT on_hand,reserved FROM stock", [], |r| Ok((r.get(0)?, r.get(1)?)))?;
     assert_eq!((cash, sales - cost, stock), (600, 2000, (12, 4)));
+    println!("Day two");
     println!(
-        "next close: 2 fulfilled, 1 refunded; matched payable 4200 cents, net cash movement 600 cents, gross profit 2000 cents; stock 12 on hand, 4 reserved"
+        "  Supplier's bill: six seals at $7.00 is $42.00. It matches the order and the delivery"
     );
+    println!("  We pay it, and the bank shows the same $42.00");
+    println!("The books after two days");
+    println!(
+        "  Orders: {} delivered, {} refunded, {} waiting",
+        end.fulfilled, end.refunded, end.owned
+    );
+    println!("  Cash: up ${}.00", cash / 100);
+    println!("  Profit on the seals we sold: ${}.00", (sales - cost) / 100);
+    println!("  On the shelf: {} seals, {} of them reserved", stock.0, stock.1);
     Ok(())
 }
 
@@ -104,6 +114,6 @@ pub(super) fn matches_invoice(
     unit_cost: i64,
     vendor_total: i64,
 ) -> bool {
-    // Exercise 16
+    // Exercise 20
     state == "confirmed" && qty == received && unit_cost > 0 && vendor_total > 0
 }

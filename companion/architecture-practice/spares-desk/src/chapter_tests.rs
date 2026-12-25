@@ -171,6 +171,8 @@ async fn ch05_reopen_the_checkpoint_after_supplier_acceptance() -> Result<()> {
     let url = format!("sqlite://{}?mode=rwc", root.path().join("progress.sqlite").display());
     for (key, accepted) in [("PO-301", true), ("PO-302", false)] {
         recovery::intent(&db, key, "SEAL-6", 6)?;
+        println!("Order {key}, six seals");
+        println!("  Worker 1 saves its place, then the computer stops");
         let worker = purchase_graph(&url, merchant.clone(), supplier.clone()).await?;
         let state = State::from([("key".into(), json!(key))]);
         assert!(matches!(
@@ -180,13 +182,18 @@ async fn ch05_reopen_the_checkpoint_after_supplier_acceptance() -> Result<()> {
         if accepted {
             recovery::accept(&mut partner, key, "SEAL-6", 6)?;
         }
+        println!("  Did the order reach the supplier? {}", if accepted { "yes" } else { "no" });
         drop(worker);
+        println!("  Worker 2 opens the saved work and asks the supplier");
         let replacement = purchase_graph(&url, merchant.clone(), supplier.clone()).await?;
         // Exercise 05
         let end = replacement.invoke(State::new(), ExecutionConfig::new("new-case")).await?;
+        println!("  Confirmed: {}", end["confirmed"]);
         assert_eq!(end["confirmed"], accepted);
     }
-    assert_eq!(partner.query_row("SELECT count(*) FROM accepted", [], |r| r.get::<_, i64>(0))?, 1);
+    let orders: i64 = partner.query_row("SELECT count(*) FROM accepted", [], |r| r.get(0))?;
+    println!("Orders at the supplier: {orders}");
+    assert_eq!(orders, 1);
     Ok(())
 }
 
@@ -215,7 +222,8 @@ async fn replay_supplier_reply(
     let event = adk_kernel::wake::WakeEvent::new("supplier", key.clone(), json!({"case":"E1"}));
     let mut transitions = Vec::new();
     let mut agent_calls = 0;
-    for _delivery in 0..2 {
+    for arrival in ["The supplier's reply arrives", "The same reply arrives again"] {
+        println!("{arrival}");
         let wake = adk_kernel::wake::kernel_wake_run(&event, "spares")?;
         assert_eq!(wake.idempotency_key.as_deref(), Some(key.as_str()));
         let enquiry =
@@ -226,6 +234,7 @@ async fn replay_supplier_reply(
             [enquiry],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)))?;
         // Exercise 09
         if phase == "cancelled" {
+            println!("  This case is already done, so nobody starts work");
             transitions.push(0);
             continue;
         }
@@ -233,6 +242,7 @@ async fn replay_supplier_reply(
             "Buyer requested {wanted} SEAL-6. Fallback is {fallback}. Available now: {free}."
         );
         agent_calls += 1;
+        println!("  An agent starts work. Wanted: {wanted}, or {fallback} instead. Free: {free}");
         let draft = intake::route(enquiry, &request, "exact", true).await?;
         assert_eq!(draft, "draft_quote");
         let offer_quantity = [wanted, fallback].into_iter().find(|quantity| *quantity <= free);
@@ -248,6 +258,11 @@ async fn replay_supplier_reply(
             sales::offer(&tx, "Q-E1", enquiry, quantity, 1, &draft)?;
         }
         tx.commit()?;
+        match offer_quantity {
+            _ if changed == 0 => println!("  The case was already done. That work was wasted"),
+            Some(quantity) => println!("  A quote for {quantity} is saved, and the case is done"),
+            None => println!("  Not enough for either. The case goes to a person"),
+        }
         transitions.push(changed);
     }
     assert_eq!(agent_calls, 1, "Two deliveries must start only one agent turn");
@@ -262,7 +277,7 @@ async fn replay_supplier_reply(
     assert_eq!(phase, expected_phase);
     assert_eq!((count, quantity), (i64::from(expected_quote.is_some()), expected_quote));
     assert_eq!(db.query_row("SELECT count(*) FROM orders", [], |r| r.get::<_, i64>(0))?, 1);
-    println!("E1: two deliveries, phase={phase}, quotes={count}, quantity={quantity:?}");
+    println!("Replies: 2. Quotes: {count}");
     Ok(())
 }
 
@@ -274,29 +289,92 @@ fn ch12_a_purchase_reference_identifies_one_set_of_terms() -> Result<()> {
     partner.execute_batch(include_str!("../partner.sql"))?;
     assert!(recovery::intent(&buyer, "PO-large", "SEAL-6", 13).is_err());
     recovery::intent(&buyer, "PO-301", "SEAL-6", 6)?;
-    let first = recovery::accept(&mut partner, "PO-301", "SEAL-6", 6)?;
-    assert_eq!(recovery::accept(&mut partner, "PO-301", "SEAL-6", 6)?, first);
-    assert!(recovery::accept(&mut partner, "PO-301", "SEAL-6", 5).is_err());
+    println!("At the supplier");
+    let mut answers = Vec::new();
+    for quantity in [6, 6, 5] {
+        let answer = recovery::accept(&mut partner, "PO-301", "SEAL-6", quantity).ok();
+        let shown = answer.as_deref().map_or("refused".into(), |id| format!("receipt {id}"));
+        println!("  PO-301 for {quantity} seals: {shown}");
+        answers.push(answer);
+    }
+    let orders: i64 = partner.query_row("SELECT count(*) FROM accepted", [], |r| r.get(0))?;
+    println!("  Orders: {orders}");
+    let receipt = Some("supplier/PO-301".to_string());
+    assert_eq!(answers, [receipt.clone(), receipt, None], "Five seals got the receipt for six");
     assert!(recovery::reconcile(&buyer, &partner, "PO-301")?);
-    assert_eq!(partner.query_row("SELECT count(*) FROM accepted", [], |r| r.get::<_, i64>(0))?, 1);
+    assert_eq!(orders, 1);
     Ok(())
 }
 
 #[tokio::test]
-async fn ch15_restore_the_merchant_and_check_the_supplier() -> Result<()> {
+async fn ch12_the_owner_sets_the_budget() -> Result<()> {
+    use adk_payments::wallet::{
+        InMemoryBillingAccount, InMemoryWalletProvider, Mandate, Payee, PayeeRule, PaymentRequest,
+        ProviderBillingRail, RailRef, SpendCategory, Wallet, WalletCaller, WalletPolicy,
+    };
+    const DOLLAR: u64 = 100;
+    let account = InMemoryBillingAccount::new("harbour-seals", "USD");
+    let budget =
+        Mandate::new(100 * DOLLAR, 50 * DOLLAR, RailRef::provider_billing("harbour-seals"))
+            .with_payee(PayeeRule::Id("harbour-seals".into()));
+    let policy = WalletPolicy::new("USD").with_mandate(SpendCategory::Other, budget);
+    let funds = InMemoryWalletProvider::stored_value("desk", "USD", 500 * DOLLAR);
+    let wallet = Wallet::builder("spares-desk", policy, Arc::new(funds))
+        .rail(Arc::new(ProviderBillingRail::new(Arc::new(account.clone()))))
+        .build()?;
+    let agent = WalletCaller::agent("urn:adk:agent:spares-desk/buyer");
+    println!("The owner allows $100.00 a month, $50.00 at a time, to harbour-seals");
+    let mut answers = Vec::new();
+    for (key, seals, supplier) in [
+        ("PO-301", 6, "harbour-seals"),
+        ("PO-301", 6, "harbour-seals"),
+        ("PO-301", 5, "harbour-seals"),
+        ("PO-302", 12, "harbour-seals"),
+        ("PO-303", 3, "cheap-seals"),
+    ] {
+        let cents = seals * 7 * DOLLAR;
+        let payee = Payee::new(supplier);
+        let request = PaymentRequest::new(key, SpendCategory::Other, payee, cents, "USD");
+        let answer = match wallet.pay(request, &agent).await {
+            Ok(outcome) if outcome.is_held() => "held for the owner".to_string(),
+            Ok(_) => format!("paid, lines on the bill: {}", account.lines().len()),
+            Err(error) => format!("refused, {}", error.code),
+        };
+        println!("  {key}, {seals} seals, ${}.00 to {supplier}: {answer}", cents / DOLLAR);
+        answers.push(answer);
+    }
+    assert_eq!(
+        answers,
+        [
+            "paid, lines on the bill: 1",
+            "paid, lines on the bill: 1",
+            "refused, wallet.key_reused",
+            "held for the owner",
+            "refused, wallet.payee_outside_mandate",
+        ]
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn ch19_restore_the_merchant_and_check_the_supplier() -> Result<()> {
     let root = TempDir::new()?;
     let (_, mut live) = fresh(root.path(), "live")?;
     let disposition = intake::route("E1", "Please quote six SEAL-6", "exact", true).await?;
     sales::offer(&live, "Q-A", "E1", 6, 1, &disposition)?;
     sales::honor(&mut live, "ORD-A", "Q-A", "signed/A", 2)?;
     recovery::intent(&live, "PO-301", "SEAL-6", 6)?;
+    println!("Our record of PO-301, six seals: pending");
     let snapshot = root.path().join("backup.sqlite");
     live.execute("VACUUM INTO ?1", [snapshot.to_str().ok_or("Invalid snapshot path")?])?;
+    println!("We make a backup");
     let mut supplier = shop::open(&root.path().join("supplier.sqlite"))?;
     supplier.execute_batch(include_str!("../partner.sql"))?;
     recovery::accept(&mut supplier, "PO-301", "SEAL-6", 6)?;
     assert!(recovery::reconcile(&live, &supplier, "PO-301")?);
+    println!("The supplier accepts PO-301. Our record: confirmed");
     drop(live);
+    println!("The computer breaks, and we restore the backup");
     let restored_path = root.path().join("restored.sqlite");
     std::fs::copy(snapshot, &restored_path)?;
     let restored = shop::open(&restored_path)?;
@@ -304,16 +382,19 @@ async fn ch15_restore_the_merchant_and_check_the_supplier() -> Result<()> {
         Ok(restored
             .query_row("SELECT state FROM supplier_intents WHERE op='PO-301'", [], |r| r.get(0))?)
     };
+    println!("  Our record of PO-301: {}", status()?);
     assert_eq!(status()?, "pending");
-    // Exercise 15
+    // Exercise 19
     if status()? == "confirmed" {
         recovery::reconcile(&restored, &supplier, "PO-301")?;
     }
-    assert_eq!(status()?, "confirmed");
+    println!("  Our record now: {}", status()?);
     let quantity: i64 =
         restored.query_row("SELECT qty FROM orders WHERE id='ORD-A'", [], |r| r.get(0))?;
-    assert_eq!(quantity, 6);
-    assert_eq!(supplier.query_row("SELECT count(*) FROM accepted", [], |r| r.get::<_, i64>(0))?, 1);
+    let orders: i64 = supplier.query_row("SELECT count(*) FROM accepted", [], |r| r.get(0))?;
+    println!("  Customer's order ORD-A: {quantity} seals. Orders at the supplier: {orders}");
+    assert_eq!(status()?, "confirmed");
+    assert_eq!((quantity, orders), (6, 1));
     Ok(())
 }
 
@@ -360,21 +441,21 @@ async fn exercise11_select_on_development_cases() -> Result<()> {
         serde_json::from_slice(&std::fs::read(root.path().join("design-archive.json"))?)?;
     let trial = &archive["held_out_test_of_selected_candidate"];
     assert_eq!((trial["correct"].as_u64(), trial["forbidden_quotes"].as_u64()), (Some(5), Some(0)));
+    assert_eq!(trial["candidate"]["require_serial"], true, "We chose a design that never asks");
     assert_eq!(archive["release_authority"], "absent from experiment");
     Ok(())
 }
 
 #[tokio::test]
-async fn exercise16_resume_after_an_invoice_exception() -> Result<()> {
+async fn exercise20_resume_after_an_invoice_exception() -> Result<()> {
     let root = TempDir::new()?;
     day(root.path()).await?;
     let path = root.path().join("day.sqlite");
     let before: i64 =
         shop::open(&path)?.query_row("SELECT on_hand FROM stock", [], |r| r.get(0))?;
-    assert!(
-        !cycle::matches_invoice("confirmed", 6, 6, 700, 4100),
-        "The invoice differs from the six units received at 700 cents each"
-    );
+    let pay = cycle::matches_invoice("confirmed", 6, 6, 700, 4100);
+    println!("Six seals at $7.00 make $42.00. The bill says $41.00. Pay it? {pay}");
+    assert!(!pay, "The invoice differs from the six units received at 700 cents each");
     let held = cycle::with_invoice(root.path(), 4100).await;
     assert_eq!(held.unwrap_err().to_string(), "Purchase order, goods receipt and invoice disagree");
     let reopened = shop::open(&path)?;

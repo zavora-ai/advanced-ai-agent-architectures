@@ -17,9 +17,9 @@ async fn identify_the_pump_before_reading_stock() -> anyhow::Result<()> {
             replies.push(ScriptedResponse::function_call("stock", json!({"part":"PS-40-A"})));
         }
         replies.push(ScriptedResponse::text(if prefix.is_empty() {
-            "Which serial prefix is on the pump?"
+            "Two seals fit that pump. What letter does its serial number start with?"
         } else {
-            "Six available at lookup."
+            "That's PS-40-A. Six are available right now."
         }));
         let search = FunctionTool::new(
             "catalogue",
@@ -68,10 +68,11 @@ async fn identify_the_pump_before_reading_stock() -> anyhow::Result<()> {
             .session_service(sessions)
             .build()?;
         let question = if prefix.is_empty() {
-            "Seal for a blue pump?"
+            "I need a seal for the old blue pump. I can't remember the number."
         } else {
-            "Seal for a blue pump, serial prefix A?"
+            "The serial number on the pump starts with A."
         };
+        println!("\nCustomer: {question}");
         let mut stream = runner
             .run(
                 UserId::new("buyer")?,
@@ -83,11 +84,19 @@ async fn identify_the_pump_before_reading_stock() -> anyhow::Result<()> {
         while let Some(event) = stream.next().await {
             if let Some(content) = event?.content() {
                 for p in &content.parts {
-                    if let Part::FunctionResponse { function_response, .. } = p {
-                        results.push((
-                            function_response.name.to_string(),
-                            function_response.response.clone(),
-                        ));
+                    match p {
+                        Part::FunctionCall { name, args, .. } => {
+                            println!("  Model asks for {name} {args}")
+                        }
+                        Part::FunctionResponse { function_response, .. } => {
+                            println!("  Rust answers {}", function_response.response);
+                            results.push((
+                                function_response.name.to_string(),
+                                function_response.response.clone(),
+                            ));
+                        }
+                        Part::Text { text } => println!("Desk: {text}"),
+                        _ => {}
                     }
                 }
             }

@@ -1,6 +1,6 @@
 # Advanced AI Agent Architectures
 
-Companion code and architecture diagrams for *Advanced AI Agent Architectures* by James Karanja Maina. The current snapshot matches the 21-chapter review manuscript and uses ADK-Rust 3.0.0. Model replies, stock records, invoices and payments in the default labs are local fixtures.
+Companion code and architecture diagrams for *Advanced AI Agent Architectures* by James Karanja Maina. The labs follow the 21-chapter review manuscript and use ADK-Rust 3.1.0. The manuscript was written against ADK-Rust 3.0.0, and the `swarm-review` release keeps that version of the code. Model replies, stock records, invoices and payments in the default labs are local fixtures.
 
 ## Autonomous agent architecture
 

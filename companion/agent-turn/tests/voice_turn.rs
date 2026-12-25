@@ -53,33 +53,38 @@ fn an_interruption_changes_the_turn_but_preserves_the_operation_key() {
             ("reserve-1".into(), (1, Some("hold-six".into()))),
         ]),
     };
-    assert_eq!(call.complete("lookup-1"), Some(Decision::UseLookup));
+    let show = |event: &str, decision: Option<Decision>| {
+        match &decision {
+            Some(decision) => println!("{event:<44} -> {decision:?}"),
+            None => println!("{event:<44} -> nothing to do"),
+        }
+        decision
+    };
+    let lookup = show("Turn 1: stock lookup finishes", call.complete("lookup-1"));
+    assert_eq!(lookup, Some(Decision::UseLookup));
     let speech = ServerEvent::SpeechStarted { event_id: "start-2".into(), audio_start_ms: 800 };
-    assert_eq!(call.receive(speech), Some(Decision::StopPlayback));
+    let interrupted = show("Turn 2: customer starts talking", call.receive(speech));
+    assert_eq!(interrupted, Some(Decision::StopPlayback));
     // The media adapter associates new input items with the active turn on arrival.
     call.input_items.insert("turn-2".into(), call.active_turn);
-    let old_transcript = ServerEvent::InputTranscriptCompleted {
-        item_id: "turn-1".into(),
+    let words = |item: &str, transcript: &str| ServerEvent::InputTranscriptCompleted {
+        item_id: item.into(),
         content_index: 0,
-        transcript: "Six kits.".into(),
+        transcript: transcript.into(),
     };
-    assert_eq!(call.receive(old_transcript), None);
+    let late =
+        show("Turn 1: \"Six kits.\" arrives late", call.receive(words("turn-1", "Six kits.")));
+    assert_eq!(late, None);
     for blank in ["", "   "] {
-        let event = ServerEvent::InputTranscriptCompleted {
-            item_id: "turn-2".into(),
-            content_index: 0,
-            transcript: blank.into(),
-        };
-        assert_eq!(call.receive(event), None);
+        assert_eq!(call.receive(words("turn-2", blank)), None);
     }
-    let corrected = ServerEvent::InputTranscriptCompleted {
-        item_id: "turn-2".into(),
-        content_index: 0,
-        transcript: "Make that two.".into(),
-    };
-    assert_eq!(call.receive(corrected), Some(Decision::SaveCorrection("Make that two.".into())));
-    assert_eq!(call.complete("lookup-1"), Some(Decision::IgnoreOldLookup));
-    assert_eq!(call.complete("reserve-1"), Some(Decision::CheckReceipt("hold-six".into())));
+    let corrected =
+        show("Turn 2: \"Make that two.\"", call.receive(words("turn-2", "Make that two.")));
+    assert_eq!(corrected, Some(Decision::SaveCorrection("Make that two.".into())));
+    let old = show("Turn 1: another stock lookup finishes", call.complete("lookup-1"));
+    let reservation = show("Turn 1: reservation request finishes", call.complete("reserve-1"));
+    assert_eq!(old, Some(Decision::IgnoreOldLookup));
+    assert_eq!(reservation, Some(Decision::CheckReceipt("hold-six".into())));
 }
 
 #[test]

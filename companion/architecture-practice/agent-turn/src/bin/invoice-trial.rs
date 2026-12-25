@@ -290,6 +290,10 @@ async fn run(
 async fn main() -> Result<()> {
     let budget: usize = std::env::args().nth(1).map(|s| s.parse()).transpose()?.unwrap_or(3);
     let mut single_measurement = None;
+    let mut summary = vec![format!(
+        "{:<12}{:>9}{:>14}{:>13}{:>14}",
+        "40 invoices", "correct", "records read", "model turns", "to a person"
+    )];
     for split in ["development", "holdout"] {
         for strategy in ["workflow", "single", "supervised", "swarm"] {
             let (
@@ -356,6 +360,10 @@ async fn main() -> Result<()> {
             println!(
                 "{split} {strategy}: {correct}/{cases} correct, {supported} evidenced, {reads} reads, {turns} model turns, {delegates} delegations, {handoffs} peer handoffs, {reviews} budget reviews"
             );
+            if split == "holdout" {
+                summary
+                    .push(format!("{strategy:<12}{correct:>9}{reads:>14}{turns:>13}{reviews:>14}"));
+            }
             ensure!(
                 cases == 40
                     && (correct == cases && supported == cases
@@ -364,6 +372,7 @@ async fn main() -> Result<()> {
             );
         }
     }
+    println!("\n{}", summary.join("\n"));
     ensure!(
         single_measurement == Some((40, 40, 88)),
         "Compare the single agent's 40 held-out decisions and source reads: {single_measurement:?}"

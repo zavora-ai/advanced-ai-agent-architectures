@@ -24,6 +24,12 @@ async fn a_previous_address_does_not_set_the_new_destination() -> anyhow::Result
     };
     for (buyer, expected) in [("buyer-a", "West Yard"), ("buyer-b", "North Yard")] {
         let record = sessions.get(read(buyer)).await?;
+        let place = |key: &str| match record.state().get(key) {
+            Some(value) => value.as_str().unwrap_or("unreadable").to_string(),
+            None => "not confirmed yet".to_string(),
+        };
+        println!("{buyer}: last order went to {}", place("previous_destination"));
+        println!("{buyer}: this order goes to {}", place("confirmed_destination"));
         assert_eq!(record.state().get("previous_destination"), Some(json!(expected)));
         assert_eq!(record.state().get("confirmed_destination"), None);
     }
